@@ -137,124 +137,11 @@ h1 span {
   line-height: 1.6;
 }
 
-.setup-card,
 .panel {
   border: 1px solid var(--line);
   border-radius: 22px;
   background: linear-gradient(145deg, rgba(30, 45, 59, 0.96), rgba(22, 35, 49, 0.96));
   box-shadow: 0 20px 65px rgba(0, 0, 0, 0.18);
-}
-
-.setup-card {
-  padding: 27px 28px 21px;
-  text-align: left;
-}
-
-.section-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.section-heading {
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.section-heading h2 {
-  margin: 5px 0 0;
-  font-size: 20px;
-  letter-spacing: -0.04em;
-}
-
-.player-count {
-  padding: 7px 10px;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.player-count span {
-  color: var(--ink);
-}
-
-.player-count.at-limit span {
-  color: var(--mint);
-}
-
-.player-inputs {
-  display: grid;
-  gap: 9px;
-}
-
-.player-input-row {
-  display: flex;
-  min-height: 46px;
-  align-items: center;
-  gap: 11px;
-  padding: 0 10px 0 13px;
-  border: 1px solid rgba(218, 231, 236, 0.09);
-  border-radius: 12px;
-  background: rgba(10, 19, 28, 0.34);
-}
-
-.player-number {
-  color: #738391;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.player-input-row input {
-  width: 100%;
-  min-width: 0;
-  padding: 12px 0;
-  color: var(--ink);
-  border: 0;
-  outline: none;
-  background: transparent;
-  font-size: 14px;
-}
-
-.player-input-row input::placeholder {
-  color: #7e8d98;
-}
-
-.player-input-row:focus-within {
-  border-color: rgba(167, 228, 196, 0.6);
-}
-
-.remove-player {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  color: #8897a1;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-  font-size: 20px;
-}
-
-.remove-player:hover:not(:disabled) {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.remove-player:disabled {
-  opacity: 0.25;
-  cursor: default;
-}
-
-.setup-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 18px;
 }
 
 .primary-button,
@@ -307,26 +194,6 @@ h1 span {
 
 .text-button.disabled {
   opacity: 0.6;
-}
-
-.online-promo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 15px;
-  padding: 16px 18px;
-  border: 1px solid rgba(167, 228, 196, 0.13);
-  border-radius: 17px;
-  background: rgba(26, 43, 53, 0.52);
-  text-align: left;
-}
-
-.online-promo p:not(.eyebrow) {
-  margin: 4px 0 0;
-  color: #b4c0c3;
-  font-size: 11px;
-  line-height: 1.5;
 }
 
 .secondary-button {
@@ -408,6 +275,16 @@ h1 span {
   flex: 1;
   background: var(--line);
   content: "";
+}
+
+.room-choice {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Über einen Einladungslink gekommen: erst beitreten, dann die Alternative. */
+.invited .room-choice {
+  flex-direction: column-reverse;
 }
 
 .join-form {
@@ -516,74 +393,6 @@ h1 span {
   margin-bottom: 0;
 }
 
-.account-tabs,
-.account-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 12px;
-}
-
-.account-tabs {
-  justify-content: flex-start;
-}
-
-.account-tabs [aria-pressed="true"] {
-  color: var(--mint);
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-
-.account-row .text-button,
-.account-tabs .text-button {
-  min-height: 44px;
-}
-
-.account-card .join-form input {
-  text-transform: none;
-}
-
-.account-card #account-rename {
-  margin-bottom: 12px;
-}
-
-.player-id {
-  color: var(--gold);
-  font-size: 19px;
-  letter-spacing: 0.04em;
-}
-
-.login-key-box {
-  display: grid;
-  gap: 10px;
-  margin: 12px 0;
-  padding: 13px;
-  font-size: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.login-key-box.hidden {
-  display: none;
-}
-
-.login-key-box code {
-  overflow-wrap: anywhere;
-  color: var(--ink);
-  font-size: 16px;
-  user-select: all;
-}
-
-.login-key-box .account-row {
-  margin: 0;
-}
-
-.lobby-player .lobby-player-id {
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
 .online-mode > :not(.online-lobby) {
   display: none !important;
 }
@@ -623,6 +432,10 @@ h1 span {
   font-size: 29px;
   font-weight: 700;
   letter-spacing: 0.16em;
+}
+
+#share-invite {
+  margin-top: 10px;
 }
 
 .invite-code small {
@@ -742,57 +555,6 @@ h1 span {
   cursor: default;
 }
 
-.privacy-overlay {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(8, 15, 23, 0.91);
-  backdrop-filter: blur(16px);
-}
-
-.privacy-card {
-  width: min(100%, 390px);
-  padding: 34px 28px 28px;
-  border: 1px solid rgba(202, 228, 216, 0.17);
-  border-radius: 22px;
-  background: linear-gradient(140deg, #213343, #172634);
-  box-shadow: 0 25px 100px rgba(0, 0, 0, 0.4);
-  text-align: center;
-}
-
-.privacy-symbol {
-  display: grid;
-  width: 50px;
-  height: 50px;
-  place-items: center;
-  margin: 0 auto 20px;
-  color: var(--mint);
-  border: 1px solid rgba(167, 228, 196, 0.35);
-  border-radius: 16px;
-  background: rgba(167, 228, 196, 0.1);
-  font-size: 23px;
-}
-
-.privacy-card h2 {
-  margin: 7px 0 9px;
-  font-size: 24px;
-  letter-spacing: -0.04em;
-}
-
-.privacy-card p:not(.eyebrow) {
-  margin: 0 auto 23px;
-  color: #aebbc2;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.privacy-card .primary-button {
-  width: 100%;
-}
-
 .toast {
   position: fixed;
   z-index: 40;
@@ -818,34 +580,6 @@ h1 span {
 }
 
 @media (max-width: 430px) {
-  .setup-card {
-    padding: 22px 16px 18px;
-  }
-
-  .setup-actions {
-    align-items: stretch;
-    flex-direction: column-reverse;
-    gap: 6px;
-  }
-
-  .setup-actions .primary-button {
-    width: 100%;
-  }
-
-  .setup-actions .text-button {
-    align-self: center;
-  }
-
-  .online-promo {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 14px;
-  }
-
-  .online-promo .secondary-button {
-    width: 100%;
-  }
-
   .online-card {
     padding: 18px 15px;
   }
@@ -854,7 +588,7 @@ h1 span {
     flex-direction: column;
   }
 
-  .join-form .secondary-button {
+  .join-form button {
     width: 100%;
   }
 }
@@ -917,10 +651,6 @@ body,
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 
-.privacy-overlay {
-  padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
-}
-
 .toast {
   bottom: calc(20px + var(--safe-bottom));
 }
@@ -934,11 +664,6 @@ body,
 }
 
 @media (pointer: coarse) {
-  .remove-player {
-    width: 44px;
-    height: 44px;
-  }
-
   .text-button,
   .primary-button,
   .secondary-button {
@@ -950,7 +675,6 @@ body,
   /* Unter 16px zoomt iOS beim Antippen eines Feldes in die Seite. */
   input,
   select,
-  .player-input-row input,
   .online-field input,
   .join-form input {
     font-size: 16px;
@@ -965,9 +689,7 @@ body,
     font-size: 11px;
   }
 
-  .online-promo p:not(.eyebrow),
-  .lobby-message,
-  .privacy-card p:not(.eyebrow) {
+  .lobby-message {
     font-size: 13px;
   }
 
@@ -1832,123 +1554,42 @@ body,
           immer dem Trumpf.
         </p>
 
-        <form id="setup-form" class="setup-card">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Am selben Tisch</p>
-              <h2>Wer spielt mit?</h2>
-            </div>
-            <span class="player-count"><span id="player-count">3</span> / 6</span>
-          </div>
-          <div id="player-inputs" class="player-inputs"></div>
-          <div class="setup-actions">
-            <button id="add-player" class="text-button" type="button">
-              <span aria-hidden="true">＋</span> Person hinzufügen
-            </button>
-            <button class="primary-button" type="submit">
-              Spiel starten <span aria-hidden="true">→</span>
-            </button>
-          </div>
-          <p class="fine-print">
-            Lokales Pass-and-Play · 3–6 Personen · 10 Runden
-          </p>
-        </form>
-
-        <div class="online-promo">
-          <div>
-            <p class="eyebrow">Über das Internet</p>
-            <p>Erstelle einen Raum und lade andere per Zugangscode ein.</p>
-          </div>
-          <button id="open-online" class="secondary-button" type="button">Online spielen <span aria-hidden="true">↗</span></button>
-        </div>
-        <section id="online-panel" class="online-card hidden">
-          <div>
-            <p class="eyebrow">Online-Partie</p>
-            <h2>Gemeinsam spielen</h2>
-          </div>
+        <section id="online-panel" class="online-card">
+          <h2 id="online-title">Gemeinsam spielen</h2>
           <label class="online-field">
             <span>Dein Name</span>
-            <input id="online-name" maxlength="18" autocomplete="nickname" placeholder="So sehen dich die anderen" />
+            <input id="online-name" maxlength="18" autocomplete="nickname" enterkeyhint="done" required placeholder="So sehen dich die anderen" />
           </label>
-          <label class="open-room-toggle with-open-rooms">
-            <input id="room-open" type="checkbox" />
-            <span><b>Raum öffentlich anzeigen</b><small>Alle können ihn in der Liste sehen und beitreten. Sonst geht es nur mit Code.</small></span>
-          </label>
-          <button id="create-room" class="primary-button online-wide" type="button">Neuen Raum erstellen <span aria-hidden="true">＋</span></button>
-          <div class="join-divider"><span>oder mit Code beitreten</span></div>
-          <form id="join-room-form" class="join-form">
-            <input id="room-code-input" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Zugangscode" aria-label="Zugangscode" />
-            <button class="secondary-button" type="submit">Beitreten <span aria-hidden="true">→</span></button>
-          </form>
+          <div class="room-choice">
+            <div class="create-choice">
+              <label class="open-room-toggle with-open-rooms">
+                <input id="room-open" type="checkbox" />
+                <span><b>Raum öffentlich anzeigen</b><small>Alle können ihn in der Liste sehen und beitreten. Sonst geht es nur mit Link oder Code.</small></span>
+              </label>
+              <button id="create-room" class="primary-button online-wide" type="button">Neuen Raum erstellen <span aria-hidden="true">＋</span></button>
+            </div>
+            <div class="join-divider"><span>oder</span></div>
+            <form id="join-room-form" class="join-form">
+              <input id="room-code-input" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Zugangscode" aria-label="Zugangscode" />
+              <button class="secondary-button" type="submit">Beitreten <span aria-hidden="true">→</span></button>
+            </form>
+          </div>
           <div class="join-divider with-open-rooms"><span>oder offenem Raum beitreten</span></div>
           <div id="open-rooms" class="open-rooms with-open-rooms" aria-live="polite"></div>
           <p id="online-status" class="online-status" role="status"></p>
-          <p id="online-error" class="online-error hidden" role="status"></p>
-          <p class="fine-print">Wer den Raum erstellt, führt die Partie: Das Spiel muss auf diesem Gerät geöffnet bleiben.</p>
-        </section>
-
-        <section id="account-panel" class="online-card account-card" aria-labelledby="account-title">
-          <p class="eyebrow">Dein Profil</p>
-          <h2 id="account-title">Spieler-ID</h2>
-          <div id="account-guest">
-            <div class="account-tabs">
-              <button id="tab-register" class="text-button" type="button">Neue Spieler-ID</button>
-              <button id="tab-login" class="text-button" type="button">Anmelden</button>
-            </div>
-            <form id="account-register">
-              <label class="online-field"><span>Dein Name</span>
-                <input id="register-name" maxlength="18" autocomplete="nickname" required /></label>
-              <button class="primary-button online-wide" type="submit">Spieler-ID erstellen</button>
-            </form>
-            <form id="account-login" class="hidden">
-              <label class="online-field"><span>Spieler-ID</span>
-                <input id="login-id" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required /></label>
-              <label class="online-field"><span>Anmeldeschlüssel</span>
-                <input id="login-secret" type="password" autocomplete="current-password" required /></label>
-              <label class="online-field"><span>Dein Name auf diesem Gerät</span>
-                <input id="login-name" maxlength="18" autocomplete="nickname" required /></label>
-              <button class="primary-button online-wide" type="submit">Anmelden</button>
-            </form>
-          </div>
-          <div id="account-profile" class="hidden">
-            <div class="account-row"><strong id="player-id" class="player-id"></strong>
-              <button id="copy-player-id" class="text-button" type="button">ID kopieren</button></div>
-            <form id="account-rename" class="join-form">
-              <input id="profile-name" maxlength="18" autocomplete="nickname" aria-label="Dein Name" required />
-              <button class="secondary-button" type="submit">Speichern</button>
-            </form>
-            <p id="key-warning" class="online-error">Sichere deinen Anmeldeschlüssel. Ohne ihn kannst du dich nicht wieder anmelden, und niemand kann ihn zurücksetzen.</p>
-            <div id="login-key-box" class="login-key-box hidden">
-              <span>Anmeldeschlüssel (geheim halten)</span>
-              <code id="login-key"></code>
-              <div class="account-row">
-                <button id="copy-login-key" class="text-button" type="button">Schlüssel kopieren</button>
-                <button id="login-key-saved" class="secondary-button" type="button">Habe ich gesichert</button>
-              </div>
-            </div>
-            <div class="account-row">
-              <button id="show-login-key" class="text-button" type="button">Schlüssel anzeigen</button>
-              <button id="logout" class="text-button" type="button">Abmelden</button>
-            </div>
-            <div id="logout-confirm" class="login-key-box hidden">
-              <span>Der Schlüssel wird von diesem Gerät gelöscht. Hast du ihn gesichert?</span>
-              <div class="account-row">
-                <button id="logout-cancel" class="text-button" type="button">Abbrechen</button>
-                <button id="logout-now" class="secondary-button" type="button">Ja, abmelden</button>
-              </div>
-            </div>
-          </div>
-          <p id="account-error" class="online-error hidden" role="alert"></p>
+          <p id="online-error" class="online-error hidden" role="alert"></p>
+          <p class="fine-print">3 bis 6 Personen · 10 Runden<br />Wer den Raum erstellt, muss das Spiel geöffnet lassen.</p>
         </section>
 
         <section id="online-lobby" class="online-lobby hidden">
           <button id="leave-lobby" class="text-button back-button" type="button">← Raum verlassen</button>
           <p class="eyebrow">Dein Spielraum</p>
-          <h2>Teile den Zugangscode</h2>
+          <h2>Lade andere ein</h2>
           <p id="room-visibility" class="room-visibility with-open-rooms"></p>
           <button id="copy-invite" class="invite-code" type="button" aria-label="Zugangscode kopieren">
-            <span id="invite-code"></span><small>KLICKEN ZUM KOPIEREN</small>
+            <span id="invite-code"></span><small>CODE KOPIEREN</small>
           </button>
+          <button id="share-invite" class="secondary-button online-wide" type="button">Link verschicken</button>
           <p id="lobby-message" class="lobby-message">Warte auf Mitspielende …</p>
           <div id="lobby-players" class="lobby-players"></div>
           <button id="start-online-game" class="primary-button online-wide" type="button">Spiel starten</button>
@@ -1995,17 +1636,6 @@ body,
         </aside>
       </section>
 
-      <div id="privacy-overlay" class="privacy-overlay hidden" role="dialog" aria-modal="true">
-        <div class="privacy-card">
-          <div class="privacy-symbol" aria-hidden="true">◉</div>
-          <p class="eyebrow">Pass &amp; Play</p>
-          <h2 id="privacy-title">Übergabe</h2>
-          <p id="privacy-copy"></p>
-          <button id="privacy-continue" class="primary-button" type="button">
-            Ich bin bereit <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      </div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </main>
   <script>
@@ -2022,12 +1652,6 @@ body,
 (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
-    get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
-  }) : x)(function(x) {
-    if (typeof require !== "undefined") return require.apply(this, arguments);
-    throw Error('Dynamic require of "' + x + '" is not supported');
-  });
   var __esm = (fn, res, err) => function __init() {
     if (err) throw err[0];
     try {
@@ -2430,559 +2054,12 @@ body,
   });
 
   // spiel/online-config.js
-  var codeOnly, peerServer, iceServers;
+  var openRoomList, peerServer, iceServers;
   var init_online_config = __esm({
     "spiel/online-config.js"() {
-      codeOnly = true;
+      openRoomList = false;
       peerServer = null;
       iceServers = null;
-    }
-  });
-
-  // spiel/vendor/tweetnacl.js
-  var module, tweetnacl_default;
-  var init_tweetnacl = __esm({
-    "spiel/vendor/tweetnacl.js"() {
-      module = { exports: {} };
-      !(function(i) {
-        "use strict";
-        var v = function(r) {
-          var t, n2 = new Float64Array(16);
-          if (r) for (t = 0; t < r.length; t++) n2[t] = r[t];
-          return n2;
-        }, h = function() {
-          throw new Error("no PRNG");
-        }, o = new Uint8Array(16), n = new Uint8Array(32);
-        n[0] = 9;
-        var s = v(), u = v([1]), p = v([56129, 1]), c = v([30883, 4953, 19914, 30187, 55467, 16705, 2637, 112, 59544, 30585, 16505, 36039, 65139, 11119, 27886, 20995]), y = v([61785, 9906, 39828, 60374, 45398, 33411, 5274, 224, 53552, 61171, 33010, 6542, 64743, 22239, 55772, 9222]), e = v([54554, 36645, 11616, 51542, 42930, 38181, 51040, 26924, 56412, 64982, 57905, 49316, 21502, 52590, 14035, 8553]), a = v([26200, 26214, 26214, 26214, 26214, 26214, 26214, 26214, 26214, 26214, 26214, 26214, 26214, 26214, 26214, 26214]), l = v([41136, 18958, 6951, 50414, 58488, 44335, 6150, 12099, 55207, 15867, 153, 11085, 57099, 20417, 9344, 11139]);
-        function f(r, t, n2, e2) {
-          r[t] = n2 >> 24 & 255, r[t + 1] = n2 >> 16 & 255, r[t + 2] = n2 >> 8 & 255, r[t + 3] = 255 & n2, r[t + 4] = e2 >> 24 & 255, r[t + 5] = e2 >> 16 & 255, r[t + 6] = e2 >> 8 & 255, r[t + 7] = 255 & e2;
-        }
-        function w(r, t, n2, e2, o2) {
-          var i2, h2 = 0;
-          for (i2 = 0; i2 < o2; i2++) h2 |= r[t + i2] ^ n2[e2 + i2];
-          return (1 & h2 - 1 >>> 8) - 1;
-        }
-        function b(r, t, n2, e2) {
-          return w(r, t, n2, e2, 16);
-        }
-        function g(r, t, n2, e2) {
-          return w(r, t, n2, e2, 32);
-        }
-        function A(r, t, n2, e2) {
-          !(function(r2, t2, n3, e3) {
-            for (var o2, i2 = 255 & e3[0] | (255 & e3[1]) << 8 | (255 & e3[2]) << 16 | (255 & e3[3]) << 24, h2 = 255 & n3[0] | (255 & n3[1]) << 8 | (255 & n3[2]) << 16 | (255 & n3[3]) << 24, a2 = 255 & n3[4] | (255 & n3[5]) << 8 | (255 & n3[6]) << 16 | (255 & n3[7]) << 24, f2 = 255 & n3[8] | (255 & n3[9]) << 8 | (255 & n3[10]) << 16 | (255 & n3[11]) << 24, s2 = 255 & n3[12] | (255 & n3[13]) << 8 | (255 & n3[14]) << 16 | (255 & n3[15]) << 24, u2 = 255 & e3[4] | (255 & e3[5]) << 8 | (255 & e3[6]) << 16 | (255 & e3[7]) << 24, c2 = 255 & t2[0] | (255 & t2[1]) << 8 | (255 & t2[2]) << 16 | (255 & t2[3]) << 24, y2 = 255 & t2[4] | (255 & t2[5]) << 8 | (255 & t2[6]) << 16 | (255 & t2[7]) << 24, l2 = 255 & t2[8] | (255 & t2[9]) << 8 | (255 & t2[10]) << 16 | (255 & t2[11]) << 24, w2 = 255 & t2[12] | (255 & t2[13]) << 8 | (255 & t2[14]) << 16 | (255 & t2[15]) << 24, v2 = 255 & e3[8] | (255 & e3[9]) << 8 | (255 & e3[10]) << 16 | (255 & e3[11]) << 24, p2 = 255 & n3[16] | (255 & n3[17]) << 8 | (255 & n3[18]) << 16 | (255 & n3[19]) << 24, b2 = 255 & n3[20] | (255 & n3[21]) << 8 | (255 & n3[22]) << 16 | (255 & n3[23]) << 24, g2 = 255 & n3[24] | (255 & n3[25]) << 8 | (255 & n3[26]) << 16 | (255 & n3[27]) << 24, A2 = 255 & n3[28] | (255 & n3[29]) << 8 | (255 & n3[30]) << 16 | (255 & n3[31]) << 24, _2 = 255 & e3[12] | (255 & e3[13]) << 8 | (255 & e3[14]) << 16 | (255 & e3[15]) << 24, U2 = i2, d2 = h2, E2 = a2, x2 = f2, M2 = s2, m2 = u2, B2 = c2, S2 = y2, k2 = l2, K2 = w2, Y2 = v2, L2 = p2, T2 = b2, z2 = g2, R2 = A2, P2 = _2, N2 = 0; N2 < 20; N2 += 2) U2 ^= (o2 = (T2 ^= (o2 = (k2 ^= (o2 = (M2 ^= (o2 = U2 + T2 | 0) << 7 | o2 >>> 25) + U2 | 0) << 9 | o2 >>> 23) + M2 | 0) << 13 | o2 >>> 19) + k2 | 0) << 18 | o2 >>> 14, m2 ^= (o2 = (d2 ^= (o2 = (z2 ^= (o2 = (K2 ^= (o2 = m2 + d2 | 0) << 7 | o2 >>> 25) + m2 | 0) << 9 | o2 >>> 23) + K2 | 0) << 13 | o2 >>> 19) + z2 | 0) << 18 | o2 >>> 14, Y2 ^= (o2 = (B2 ^= (o2 = (E2 ^= (o2 = (R2 ^= (o2 = Y2 + B2 | 0) << 7 | o2 >>> 25) + Y2 | 0) << 9 | o2 >>> 23) + R2 | 0) << 13 | o2 >>> 19) + E2 | 0) << 18 | o2 >>> 14, P2 ^= (o2 = (L2 ^= (o2 = (S2 ^= (o2 = (x2 ^= (o2 = P2 + L2 | 0) << 7 | o2 >>> 25) + P2 | 0) << 9 | o2 >>> 23) + x2 | 0) << 13 | o2 >>> 19) + S2 | 0) << 18 | o2 >>> 14, U2 ^= (o2 = (x2 ^= (o2 = (E2 ^= (o2 = (d2 ^= (o2 = U2 + x2 | 0) << 7 | o2 >>> 25) + U2 | 0) << 9 | o2 >>> 23) + d2 | 0) << 13 | o2 >>> 19) + E2 | 0) << 18 | o2 >>> 14, m2 ^= (o2 = (M2 ^= (o2 = (S2 ^= (o2 = (B2 ^= (o2 = m2 + M2 | 0) << 7 | o2 >>> 25) + m2 | 0) << 9 | o2 >>> 23) + B2 | 0) << 13 | o2 >>> 19) + S2 | 0) << 18 | o2 >>> 14, Y2 ^= (o2 = (K2 ^= (o2 = (k2 ^= (o2 = (L2 ^= (o2 = Y2 + K2 | 0) << 7 | o2 >>> 25) + Y2 | 0) << 9 | o2 >>> 23) + L2 | 0) << 13 | o2 >>> 19) + k2 | 0) << 18 | o2 >>> 14, P2 ^= (o2 = (R2 ^= (o2 = (z2 ^= (o2 = (T2 ^= (o2 = P2 + R2 | 0) << 7 | o2 >>> 25) + P2 | 0) << 9 | o2 >>> 23) + T2 | 0) << 13 | o2 >>> 19) + z2 | 0) << 18 | o2 >>> 14;
-            U2 = U2 + i2 | 0, d2 = d2 + h2 | 0, E2 = E2 + a2 | 0, x2 = x2 + f2 | 0, M2 = M2 + s2 | 0, m2 = m2 + u2 | 0, B2 = B2 + c2 | 0, S2 = S2 + y2 | 0, k2 = k2 + l2 | 0, K2 = K2 + w2 | 0, Y2 = Y2 + v2 | 0, L2 = L2 + p2 | 0, T2 = T2 + b2 | 0, z2 = z2 + g2 | 0, R2 = R2 + A2 | 0, P2 = P2 + _2 | 0, r2[0] = U2 >>> 0 & 255, r2[1] = U2 >>> 8 & 255, r2[2] = U2 >>> 16 & 255, r2[3] = U2 >>> 24 & 255, r2[4] = d2 >>> 0 & 255, r2[5] = d2 >>> 8 & 255, r2[6] = d2 >>> 16 & 255, r2[7] = d2 >>> 24 & 255, r2[8] = E2 >>> 0 & 255, r2[9] = E2 >>> 8 & 255, r2[10] = E2 >>> 16 & 255, r2[11] = E2 >>> 24 & 255, r2[12] = x2 >>> 0 & 255, r2[13] = x2 >>> 8 & 255, r2[14] = x2 >>> 16 & 255, r2[15] = x2 >>> 24 & 255, r2[16] = M2 >>> 0 & 255, r2[17] = M2 >>> 8 & 255, r2[18] = M2 >>> 16 & 255, r2[19] = M2 >>> 24 & 255, r2[20] = m2 >>> 0 & 255, r2[21] = m2 >>> 8 & 255, r2[22] = m2 >>> 16 & 255, r2[23] = m2 >>> 24 & 255, r2[24] = B2 >>> 0 & 255, r2[25] = B2 >>> 8 & 255, r2[26] = B2 >>> 16 & 255, r2[27] = B2 >>> 24 & 255, r2[28] = S2 >>> 0 & 255, r2[29] = S2 >>> 8 & 255, r2[30] = S2 >>> 16 & 255, r2[31] = S2 >>> 24 & 255, r2[32] = k2 >>> 0 & 255, r2[33] = k2 >>> 8 & 255, r2[34] = k2 >>> 16 & 255, r2[35] = k2 >>> 24 & 255, r2[36] = K2 >>> 0 & 255, r2[37] = K2 >>> 8 & 255, r2[38] = K2 >>> 16 & 255, r2[39] = K2 >>> 24 & 255, r2[40] = Y2 >>> 0 & 255, r2[41] = Y2 >>> 8 & 255, r2[42] = Y2 >>> 16 & 255, r2[43] = Y2 >>> 24 & 255, r2[44] = L2 >>> 0 & 255, r2[45] = L2 >>> 8 & 255, r2[46] = L2 >>> 16 & 255, r2[47] = L2 >>> 24 & 255, r2[48] = T2 >>> 0 & 255, r2[49] = T2 >>> 8 & 255, r2[50] = T2 >>> 16 & 255, r2[51] = T2 >>> 24 & 255, r2[52] = z2 >>> 0 & 255, r2[53] = z2 >>> 8 & 255, r2[54] = z2 >>> 16 & 255, r2[55] = z2 >>> 24 & 255, r2[56] = R2 >>> 0 & 255, r2[57] = R2 >>> 8 & 255, r2[58] = R2 >>> 16 & 255, r2[59] = R2 >>> 24 & 255, r2[60] = P2 >>> 0 & 255, r2[61] = P2 >>> 8 & 255, r2[62] = P2 >>> 16 & 255, r2[63] = P2 >>> 24 & 255;
-          })(r, t, n2, e2);
-        }
-        function _(r, t, n2, e2) {
-          !(function(r2, t2, n3, e3) {
-            for (var o2, i2 = 255 & e3[0] | (255 & e3[1]) << 8 | (255 & e3[2]) << 16 | (255 & e3[3]) << 24, h2 = 255 & n3[0] | (255 & n3[1]) << 8 | (255 & n3[2]) << 16 | (255 & n3[3]) << 24, a2 = 255 & n3[4] | (255 & n3[5]) << 8 | (255 & n3[6]) << 16 | (255 & n3[7]) << 24, f2 = 255 & n3[8] | (255 & n3[9]) << 8 | (255 & n3[10]) << 16 | (255 & n3[11]) << 24, s2 = 255 & n3[12] | (255 & n3[13]) << 8 | (255 & n3[14]) << 16 | (255 & n3[15]) << 24, u2 = 255 & e3[4] | (255 & e3[5]) << 8 | (255 & e3[6]) << 16 | (255 & e3[7]) << 24, c2 = 255 & t2[0] | (255 & t2[1]) << 8 | (255 & t2[2]) << 16 | (255 & t2[3]) << 24, y2 = 255 & t2[4] | (255 & t2[5]) << 8 | (255 & t2[6]) << 16 | (255 & t2[7]) << 24, l2 = 255 & t2[8] | (255 & t2[9]) << 8 | (255 & t2[10]) << 16 | (255 & t2[11]) << 24, w2 = 255 & t2[12] | (255 & t2[13]) << 8 | (255 & t2[14]) << 16 | (255 & t2[15]) << 24, v2 = 255 & e3[8] | (255 & e3[9]) << 8 | (255 & e3[10]) << 16 | (255 & e3[11]) << 24, p2 = 255 & n3[16] | (255 & n3[17]) << 8 | (255 & n3[18]) << 16 | (255 & n3[19]) << 24, b2 = 255 & n3[20] | (255 & n3[21]) << 8 | (255 & n3[22]) << 16 | (255 & n3[23]) << 24, g2 = 255 & n3[24] | (255 & n3[25]) << 8 | (255 & n3[26]) << 16 | (255 & n3[27]) << 24, A2 = 255 & n3[28] | (255 & n3[29]) << 8 | (255 & n3[30]) << 16 | (255 & n3[31]) << 24, _2 = 255 & e3[12] | (255 & e3[13]) << 8 | (255 & e3[14]) << 16 | (255 & e3[15]) << 24, U2 = 0; U2 < 20; U2 += 2) i2 ^= (o2 = (b2 ^= (o2 = (l2 ^= (o2 = (s2 ^= (o2 = i2 + b2 | 0) << 7 | o2 >>> 25) + i2 | 0) << 9 | o2 >>> 23) + s2 | 0) << 13 | o2 >>> 19) + l2 | 0) << 18 | o2 >>> 14, u2 ^= (o2 = (h2 ^= (o2 = (g2 ^= (o2 = (w2 ^= (o2 = u2 + h2 | 0) << 7 | o2 >>> 25) + u2 | 0) << 9 | o2 >>> 23) + w2 | 0) << 13 | o2 >>> 19) + g2 | 0) << 18 | o2 >>> 14, v2 ^= (o2 = (c2 ^= (o2 = (a2 ^= (o2 = (A2 ^= (o2 = v2 + c2 | 0) << 7 | o2 >>> 25) + v2 | 0) << 9 | o2 >>> 23) + A2 | 0) << 13 | o2 >>> 19) + a2 | 0) << 18 | o2 >>> 14, _2 ^= (o2 = (p2 ^= (o2 = (y2 ^= (o2 = (f2 ^= (o2 = _2 + p2 | 0) << 7 | o2 >>> 25) + _2 | 0) << 9 | o2 >>> 23) + f2 | 0) << 13 | o2 >>> 19) + y2 | 0) << 18 | o2 >>> 14, i2 ^= (o2 = (f2 ^= (o2 = (a2 ^= (o2 = (h2 ^= (o2 = i2 + f2 | 0) << 7 | o2 >>> 25) + i2 | 0) << 9 | o2 >>> 23) + h2 | 0) << 13 | o2 >>> 19) + a2 | 0) << 18 | o2 >>> 14, u2 ^= (o2 = (s2 ^= (o2 = (y2 ^= (o2 = (c2 ^= (o2 = u2 + s2 | 0) << 7 | o2 >>> 25) + u2 | 0) << 9 | o2 >>> 23) + c2 | 0) << 13 | o2 >>> 19) + y2 | 0) << 18 | o2 >>> 14, v2 ^= (o2 = (w2 ^= (o2 = (l2 ^= (o2 = (p2 ^= (o2 = v2 + w2 | 0) << 7 | o2 >>> 25) + v2 | 0) << 9 | o2 >>> 23) + p2 | 0) << 13 | o2 >>> 19) + l2 | 0) << 18 | o2 >>> 14, _2 ^= (o2 = (A2 ^= (o2 = (g2 ^= (o2 = (b2 ^= (o2 = _2 + A2 | 0) << 7 | o2 >>> 25) + _2 | 0) << 9 | o2 >>> 23) + b2 | 0) << 13 | o2 >>> 19) + g2 | 0) << 18 | o2 >>> 14;
-            r2[0] = i2 >>> 0 & 255, r2[1] = i2 >>> 8 & 255, r2[2] = i2 >>> 16 & 255, r2[3] = i2 >>> 24 & 255, r2[4] = u2 >>> 0 & 255, r2[5] = u2 >>> 8 & 255, r2[6] = u2 >>> 16 & 255, r2[7] = u2 >>> 24 & 255, r2[8] = v2 >>> 0 & 255, r2[9] = v2 >>> 8 & 255, r2[10] = v2 >>> 16 & 255, r2[11] = v2 >>> 24 & 255, r2[12] = _2 >>> 0 & 255, r2[13] = _2 >>> 8 & 255, r2[14] = _2 >>> 16 & 255, r2[15] = _2 >>> 24 & 255, r2[16] = c2 >>> 0 & 255, r2[17] = c2 >>> 8 & 255, r2[18] = c2 >>> 16 & 255, r2[19] = c2 >>> 24 & 255, r2[20] = y2 >>> 0 & 255, r2[21] = y2 >>> 8 & 255, r2[22] = y2 >>> 16 & 255, r2[23] = y2 >>> 24 & 255, r2[24] = l2 >>> 0 & 255, r2[25] = l2 >>> 8 & 255, r2[26] = l2 >>> 16 & 255, r2[27] = l2 >>> 24 & 255, r2[28] = w2 >>> 0 & 255, r2[29] = w2 >>> 8 & 255, r2[30] = w2 >>> 16 & 255, r2[31] = w2 >>> 24 & 255;
-          })(r, t, n2, e2);
-        }
-        var U = new Uint8Array([101, 120, 112, 97, 110, 100, 32, 51, 50, 45, 98, 121, 116, 101, 32, 107]);
-        function d(r, t, n2, e2, o2, i2, h2) {
-          var a2, f2, s2 = new Uint8Array(16), u2 = new Uint8Array(64);
-          for (f2 = 0; f2 < 16; f2++) s2[f2] = 0;
-          for (f2 = 0; f2 < 8; f2++) s2[f2] = i2[f2];
-          for (; 64 <= o2; ) {
-            for (A(u2, s2, h2, U), f2 = 0; f2 < 64; f2++) r[t + f2] = n2[e2 + f2] ^ u2[f2];
-            for (a2 = 1, f2 = 8; f2 < 16; f2++) a2 = a2 + (255 & s2[f2]) | 0, s2[f2] = 255 & a2, a2 >>>= 8;
-            o2 -= 64, t += 64, e2 += 64;
-          }
-          if (0 < o2) for (A(u2, s2, h2, U), f2 = 0; f2 < o2; f2++) r[t + f2] = n2[e2 + f2] ^ u2[f2];
-          return 0;
-        }
-        function E(r, t, n2, e2, o2) {
-          var i2, h2, a2 = new Uint8Array(16), f2 = new Uint8Array(64);
-          for (h2 = 0; h2 < 16; h2++) a2[h2] = 0;
-          for (h2 = 0; h2 < 8; h2++) a2[h2] = e2[h2];
-          for (; 64 <= n2; ) {
-            for (A(f2, a2, o2, U), h2 = 0; h2 < 64; h2++) r[t + h2] = f2[h2];
-            for (i2 = 1, h2 = 8; h2 < 16; h2++) i2 = i2 + (255 & a2[h2]) | 0, a2[h2] = 255 & i2, i2 >>>= 8;
-            n2 -= 64, t += 64;
-          }
-          if (0 < n2) for (A(f2, a2, o2, U), h2 = 0; h2 < n2; h2++) r[t + h2] = f2[h2];
-          return 0;
-        }
-        function x(r, t, n2, e2, o2) {
-          var i2 = new Uint8Array(32);
-          _(i2, e2, o2, U);
-          for (var h2 = new Uint8Array(8), a2 = 0; a2 < 8; a2++) h2[a2] = e2[a2 + 16];
-          return E(r, t, n2, h2, i2);
-        }
-        function M(r, t, n2, e2, o2, i2, h2) {
-          var a2 = new Uint8Array(32);
-          _(a2, i2, h2, U);
-          for (var f2 = new Uint8Array(8), s2 = 0; s2 < 8; s2++) f2[s2] = i2[s2 + 16];
-          return d(r, t, n2, e2, o2, f2, a2);
-        }
-        var m = function(r) {
-          var t, n2, e2, o2, i2, h2, a2, f2;
-          this.buffer = new Uint8Array(16), this.r = new Uint16Array(10), this.h = new Uint16Array(10), this.pad = new Uint16Array(8), this.leftover = 0, t = 255 & r[this.fin = 0] | (255 & r[1]) << 8, this.r[0] = 8191 & t, n2 = 255 & r[2] | (255 & r[3]) << 8, this.r[1] = 8191 & (t >>> 13 | n2 << 3), e2 = 255 & r[4] | (255 & r[5]) << 8, this.r[2] = 7939 & (n2 >>> 10 | e2 << 6), o2 = 255 & r[6] | (255 & r[7]) << 8, this.r[3] = 8191 & (e2 >>> 7 | o2 << 9), i2 = 255 & r[8] | (255 & r[9]) << 8, this.r[4] = 255 & (o2 >>> 4 | i2 << 12), this.r[5] = i2 >>> 1 & 8190, h2 = 255 & r[10] | (255 & r[11]) << 8, this.r[6] = 8191 & (i2 >>> 14 | h2 << 2), a2 = 255 & r[12] | (255 & r[13]) << 8, this.r[7] = 8065 & (h2 >>> 11 | a2 << 5), f2 = 255 & r[14] | (255 & r[15]) << 8, this.r[8] = 8191 & (a2 >>> 8 | f2 << 8), this.r[9] = f2 >>> 5 & 127, this.pad[0] = 255 & r[16] | (255 & r[17]) << 8, this.pad[1] = 255 & r[18] | (255 & r[19]) << 8, this.pad[2] = 255 & r[20] | (255 & r[21]) << 8, this.pad[3] = 255 & r[22] | (255 & r[23]) << 8, this.pad[4] = 255 & r[24] | (255 & r[25]) << 8, this.pad[5] = 255 & r[26] | (255 & r[27]) << 8, this.pad[6] = 255 & r[28] | (255 & r[29]) << 8, this.pad[7] = 255 & r[30] | (255 & r[31]) << 8;
-        };
-        function B(r, t, n2, e2, o2, i2) {
-          var h2 = new m(i2);
-          return h2.update(n2, e2, o2), h2.finish(r, t), 0;
-        }
-        function S(r, t, n2, e2, o2, i2) {
-          var h2 = new Uint8Array(16);
-          return B(h2, 0, n2, e2, o2, i2), b(r, t, h2, 0);
-        }
-        function k(r, t, n2, e2, o2) {
-          var i2;
-          if (n2 < 32) return -1;
-          for (M(r, 0, t, 0, n2, e2, o2), B(r, 16, r, 32, n2 - 32, r), i2 = 0; i2 < 16; i2++) r[i2] = 0;
-          return 0;
-        }
-        function K(r, t, n2, e2, o2) {
-          var i2, h2 = new Uint8Array(32);
-          if (n2 < 32) return -1;
-          if (x(h2, 0, 32, e2, o2), 0 !== S(t, 16, t, 32, n2 - 32, h2)) return -1;
-          for (M(r, 0, t, 0, n2, e2, o2), i2 = 0; i2 < 32; i2++) r[i2] = 0;
-          return 0;
-        }
-        function Y(r, t) {
-          var n2;
-          for (n2 = 0; n2 < 16; n2++) r[n2] = 0 | t[n2];
-        }
-        function L(r) {
-          var t, n2, e2 = 1;
-          for (t = 0; t < 16; t++) n2 = r[t] + e2 + 65535, e2 = Math.floor(n2 / 65536), r[t] = n2 - 65536 * e2;
-          r[0] += e2 - 1 + 37 * (e2 - 1);
-        }
-        function T(r, t, n2) {
-          for (var e2, o2 = ~(n2 - 1), i2 = 0; i2 < 16; i2++) e2 = o2 & (r[i2] ^ t[i2]), r[i2] ^= e2, t[i2] ^= e2;
-        }
-        function z(r, t) {
-          var n2, e2, o2, i2 = v(), h2 = v();
-          for (n2 = 0; n2 < 16; n2++) h2[n2] = t[n2];
-          for (L(h2), L(h2), L(h2), e2 = 0; e2 < 2; e2++) {
-            for (i2[0] = h2[0] - 65517, n2 = 1; n2 < 15; n2++) i2[n2] = h2[n2] - 65535 - (i2[n2 - 1] >> 16 & 1), i2[n2 - 1] &= 65535;
-            i2[15] = h2[15] - 32767 - (i2[14] >> 16 & 1), o2 = i2[15] >> 16 & 1, i2[14] &= 65535, T(h2, i2, 1 - o2);
-          }
-          for (n2 = 0; n2 < 16; n2++) r[2 * n2] = 255 & h2[n2], r[2 * n2 + 1] = h2[n2] >> 8;
-        }
-        function R(r, t) {
-          var n2 = new Uint8Array(32), e2 = new Uint8Array(32);
-          return z(n2, r), z(e2, t), g(n2, 0, e2, 0);
-        }
-        function P(r) {
-          var t = new Uint8Array(32);
-          return z(t, r), 1 & t[0];
-        }
-        function N(r, t) {
-          var n2;
-          for (n2 = 0; n2 < 16; n2++) r[n2] = t[2 * n2] + (t[2 * n2 + 1] << 8);
-          r[15] &= 32767;
-        }
-        function O(r, t, n2) {
-          for (var e2 = 0; e2 < 16; e2++) r[e2] = t[e2] + n2[e2];
-        }
-        function C(r, t, n2) {
-          for (var e2 = 0; e2 < 16; e2++) r[e2] = t[e2] - n2[e2];
-        }
-        function F(r, t, n2) {
-          var e2, o2, i2 = 0, h2 = 0, a2 = 0, f2 = 0, s2 = 0, u2 = 0, c2 = 0, y2 = 0, l2 = 0, w2 = 0, v2 = 0, p2 = 0, b2 = 0, g2 = 0, A2 = 0, _2 = 0, U2 = 0, d2 = 0, E2 = 0, x2 = 0, M2 = 0, m2 = 0, B2 = 0, S2 = 0, k2 = 0, K2 = 0, Y2 = 0, L2 = 0, T2 = 0, z2 = 0, R2 = 0, P2 = n2[0], N2 = n2[1], O2 = n2[2], C2 = n2[3], F2 = n2[4], I2 = n2[5], Z2 = n2[6], G2 = n2[7], q2 = n2[8], D2 = n2[9], V2 = n2[10], X2 = n2[11], j2 = n2[12], H2 = n2[13], J2 = n2[14], Q2 = n2[15];
-          i2 += (e2 = t[0]) * P2, h2 += e2 * N2, a2 += e2 * O2, f2 += e2 * C2, s2 += e2 * F2, u2 += e2 * I2, c2 += e2 * Z2, y2 += e2 * G2, l2 += e2 * q2, w2 += e2 * D2, v2 += e2 * V2, p2 += e2 * X2, b2 += e2 * j2, g2 += e2 * H2, A2 += e2 * J2, _2 += e2 * Q2, h2 += (e2 = t[1]) * P2, a2 += e2 * N2, f2 += e2 * O2, s2 += e2 * C2, u2 += e2 * F2, c2 += e2 * I2, y2 += e2 * Z2, l2 += e2 * G2, w2 += e2 * q2, v2 += e2 * D2, p2 += e2 * V2, b2 += e2 * X2, g2 += e2 * j2, A2 += e2 * H2, _2 += e2 * J2, U2 += e2 * Q2, a2 += (e2 = t[2]) * P2, f2 += e2 * N2, s2 += e2 * O2, u2 += e2 * C2, c2 += e2 * F2, y2 += e2 * I2, l2 += e2 * Z2, w2 += e2 * G2, v2 += e2 * q2, p2 += e2 * D2, b2 += e2 * V2, g2 += e2 * X2, A2 += e2 * j2, _2 += e2 * H2, U2 += e2 * J2, d2 += e2 * Q2, f2 += (e2 = t[3]) * P2, s2 += e2 * N2, u2 += e2 * O2, c2 += e2 * C2, y2 += e2 * F2, l2 += e2 * I2, w2 += e2 * Z2, v2 += e2 * G2, p2 += e2 * q2, b2 += e2 * D2, g2 += e2 * V2, A2 += e2 * X2, _2 += e2 * j2, U2 += e2 * H2, d2 += e2 * J2, E2 += e2 * Q2, s2 += (e2 = t[4]) * P2, u2 += e2 * N2, c2 += e2 * O2, y2 += e2 * C2, l2 += e2 * F2, w2 += e2 * I2, v2 += e2 * Z2, p2 += e2 * G2, b2 += e2 * q2, g2 += e2 * D2, A2 += e2 * V2, _2 += e2 * X2, U2 += e2 * j2, d2 += e2 * H2, E2 += e2 * J2, x2 += e2 * Q2, u2 += (e2 = t[5]) * P2, c2 += e2 * N2, y2 += e2 * O2, l2 += e2 * C2, w2 += e2 * F2, v2 += e2 * I2, p2 += e2 * Z2, b2 += e2 * G2, g2 += e2 * q2, A2 += e2 * D2, _2 += e2 * V2, U2 += e2 * X2, d2 += e2 * j2, E2 += e2 * H2, x2 += e2 * J2, M2 += e2 * Q2, c2 += (e2 = t[6]) * P2, y2 += e2 * N2, l2 += e2 * O2, w2 += e2 * C2, v2 += e2 * F2, p2 += e2 * I2, b2 += e2 * Z2, g2 += e2 * G2, A2 += e2 * q2, _2 += e2 * D2, U2 += e2 * V2, d2 += e2 * X2, E2 += e2 * j2, x2 += e2 * H2, M2 += e2 * J2, m2 += e2 * Q2, y2 += (e2 = t[7]) * P2, l2 += e2 * N2, w2 += e2 * O2, v2 += e2 * C2, p2 += e2 * F2, b2 += e2 * I2, g2 += e2 * Z2, A2 += e2 * G2, _2 += e2 * q2, U2 += e2 * D2, d2 += e2 * V2, E2 += e2 * X2, x2 += e2 * j2, M2 += e2 * H2, m2 += e2 * J2, B2 += e2 * Q2, l2 += (e2 = t[8]) * P2, w2 += e2 * N2, v2 += e2 * O2, p2 += e2 * C2, b2 += e2 * F2, g2 += e2 * I2, A2 += e2 * Z2, _2 += e2 * G2, U2 += e2 * q2, d2 += e2 * D2, E2 += e2 * V2, x2 += e2 * X2, M2 += e2 * j2, m2 += e2 * H2, B2 += e2 * J2, S2 += e2 * Q2, w2 += (e2 = t[9]) * P2, v2 += e2 * N2, p2 += e2 * O2, b2 += e2 * C2, g2 += e2 * F2, A2 += e2 * I2, _2 += e2 * Z2, U2 += e2 * G2, d2 += e2 * q2, E2 += e2 * D2, x2 += e2 * V2, M2 += e2 * X2, m2 += e2 * j2, B2 += e2 * H2, S2 += e2 * J2, k2 += e2 * Q2, v2 += (e2 = t[10]) * P2, p2 += e2 * N2, b2 += e2 * O2, g2 += e2 * C2, A2 += e2 * F2, _2 += e2 * I2, U2 += e2 * Z2, d2 += e2 * G2, E2 += e2 * q2, x2 += e2 * D2, M2 += e2 * V2, m2 += e2 * X2, B2 += e2 * j2, S2 += e2 * H2, k2 += e2 * J2, K2 += e2 * Q2, p2 += (e2 = t[11]) * P2, b2 += e2 * N2, g2 += e2 * O2, A2 += e2 * C2, _2 += e2 * F2, U2 += e2 * I2, d2 += e2 * Z2, E2 += e2 * G2, x2 += e2 * q2, M2 += e2 * D2, m2 += e2 * V2, B2 += e2 * X2, S2 += e2 * j2, k2 += e2 * H2, K2 += e2 * J2, Y2 += e2 * Q2, b2 += (e2 = t[12]) * P2, g2 += e2 * N2, A2 += e2 * O2, _2 += e2 * C2, U2 += e2 * F2, d2 += e2 * I2, E2 += e2 * Z2, x2 += e2 * G2, M2 += e2 * q2, m2 += e2 * D2, B2 += e2 * V2, S2 += e2 * X2, k2 += e2 * j2, K2 += e2 * H2, Y2 += e2 * J2, L2 += e2 * Q2, g2 += (e2 = t[13]) * P2, A2 += e2 * N2, _2 += e2 * O2, U2 += e2 * C2, d2 += e2 * F2, E2 += e2 * I2, x2 += e2 * Z2, M2 += e2 * G2, m2 += e2 * q2, B2 += e2 * D2, S2 += e2 * V2, k2 += e2 * X2, K2 += e2 * j2, Y2 += e2 * H2, L2 += e2 * J2, T2 += e2 * Q2, A2 += (e2 = t[14]) * P2, _2 += e2 * N2, U2 += e2 * O2, d2 += e2 * C2, E2 += e2 * F2, x2 += e2 * I2, M2 += e2 * Z2, m2 += e2 * G2, B2 += e2 * q2, S2 += e2 * D2, k2 += e2 * V2, K2 += e2 * X2, Y2 += e2 * j2, L2 += e2 * H2, T2 += e2 * J2, z2 += e2 * Q2, _2 += (e2 = t[15]) * P2, h2 += 38 * (d2 += e2 * O2), a2 += 38 * (E2 += e2 * C2), f2 += 38 * (x2 += e2 * F2), s2 += 38 * (M2 += e2 * I2), u2 += 38 * (m2 += e2 * Z2), c2 += 38 * (B2 += e2 * G2), y2 += 38 * (S2 += e2 * q2), l2 += 38 * (k2 += e2 * D2), w2 += 38 * (K2 += e2 * V2), v2 += 38 * (Y2 += e2 * X2), p2 += 38 * (L2 += e2 * j2), b2 += 38 * (T2 += e2 * H2), g2 += 38 * (z2 += e2 * J2), A2 += 38 * (R2 += e2 * Q2), i2 = (e2 = (i2 += 38 * (U2 += e2 * N2)) + (o2 = 1) + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), h2 = (e2 = h2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), a2 = (e2 = a2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), f2 = (e2 = f2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), s2 = (e2 = s2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), u2 = (e2 = u2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), c2 = (e2 = c2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), y2 = (e2 = y2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), l2 = (e2 = l2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), w2 = (e2 = w2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), v2 = (e2 = v2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), p2 = (e2 = p2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), b2 = (e2 = b2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), g2 = (e2 = g2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), A2 = (e2 = A2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), _2 = (e2 = _2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), i2 = (e2 = (i2 += o2 - 1 + 37 * (o2 - 1)) + (o2 = 1) + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), h2 = (e2 = h2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), a2 = (e2 = a2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), f2 = (e2 = f2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), s2 = (e2 = s2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), u2 = (e2 = u2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), c2 = (e2 = c2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), y2 = (e2 = y2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), l2 = (e2 = l2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), w2 = (e2 = w2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), v2 = (e2 = v2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), p2 = (e2 = p2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), b2 = (e2 = b2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), g2 = (e2 = g2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), A2 = (e2 = A2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), _2 = (e2 = _2 + o2 + 65535) - 65536 * (o2 = Math.floor(e2 / 65536)), i2 += o2 - 1 + 37 * (o2 - 1), r[0] = i2, r[1] = h2, r[2] = a2, r[3] = f2, r[4] = s2, r[5] = u2, r[6] = c2, r[7] = y2, r[8] = l2, r[9] = w2, r[10] = v2, r[11] = p2, r[12] = b2, r[13] = g2, r[14] = A2, r[15] = _2;
-        }
-        function I(r, t) {
-          F(r, t, t);
-        }
-        function Z(r, t) {
-          var n2, e2 = v();
-          for (n2 = 0; n2 < 16; n2++) e2[n2] = t[n2];
-          for (n2 = 253; 0 <= n2; n2--) I(e2, e2), 2 !== n2 && 4 !== n2 && F(e2, e2, t);
-          for (n2 = 0; n2 < 16; n2++) r[n2] = e2[n2];
-        }
-        function G(r, t) {
-          var n2, e2 = v();
-          for (n2 = 0; n2 < 16; n2++) e2[n2] = t[n2];
-          for (n2 = 250; 0 <= n2; n2--) I(e2, e2), 1 !== n2 && F(e2, e2, t);
-          for (n2 = 0; n2 < 16; n2++) r[n2] = e2[n2];
-        }
-        function q(r, t, n2) {
-          var e2, o2, i2 = new Uint8Array(32), h2 = new Float64Array(80), a2 = v(), f2 = v(), s2 = v(), u2 = v(), c2 = v(), y2 = v();
-          for (o2 = 0; o2 < 31; o2++) i2[o2] = t[o2];
-          for (i2[31] = 127 & t[31] | 64, i2[0] &= 248, N(h2, n2), o2 = 0; o2 < 16; o2++) f2[o2] = h2[o2], u2[o2] = a2[o2] = s2[o2] = 0;
-          for (a2[0] = u2[0] = 1, o2 = 254; 0 <= o2; --o2) T(a2, f2, e2 = i2[o2 >>> 3] >>> (7 & o2) & 1), T(s2, u2, e2), O(c2, a2, s2), C(a2, a2, s2), O(s2, f2, u2), C(f2, f2, u2), I(u2, c2), I(y2, a2), F(a2, s2, a2), F(s2, f2, c2), O(c2, a2, s2), C(a2, a2, s2), I(f2, a2), C(s2, u2, y2), F(a2, s2, p), O(a2, a2, u2), F(s2, s2, a2), F(a2, u2, y2), F(u2, f2, h2), I(f2, c2), T(a2, f2, e2), T(s2, u2, e2);
-          for (o2 = 0; o2 < 16; o2++) h2[o2 + 16] = a2[o2], h2[o2 + 32] = s2[o2], h2[o2 + 48] = f2[o2], h2[o2 + 64] = u2[o2];
-          var l2 = h2.subarray(32), w2 = h2.subarray(16);
-          return Z(l2, l2), F(w2, w2, l2), z(r, w2), 0;
-        }
-        function D(r, t) {
-          return q(r, t, n);
-        }
-        function V(r, t) {
-          return h(t, 32), D(r, t);
-        }
-        function X(r, t, n2) {
-          var e2 = new Uint8Array(32);
-          return q(e2, n2, t), _(r, o, e2, U);
-        }
-        m.prototype.blocks = function(r, t, n2) {
-          for (var e2, o2, i2, h2, a2, f2, s2, u2, c2, y2, l2, w2, v2, p2, b2, g2, A2, _2, U2, d2 = this.fin ? 0 : 2048, E2 = this.h[0], x2 = this.h[1], M2 = this.h[2], m2 = this.h[3], B2 = this.h[4], S2 = this.h[5], k2 = this.h[6], K2 = this.h[7], Y2 = this.h[8], L2 = this.h[9], T2 = this.r[0], z2 = this.r[1], R2 = this.r[2], P2 = this.r[3], N2 = this.r[4], O2 = this.r[5], C2 = this.r[6], F2 = this.r[7], I2 = this.r[8], Z2 = this.r[9]; 16 <= n2; ) y2 = c2 = 0, y2 += (E2 += 8191 & (e2 = 255 & r[t + 0] | (255 & r[t + 1]) << 8)) * T2, y2 += (x2 += 8191 & (e2 >>> 13 | (o2 = 255 & r[t + 2] | (255 & r[t + 3]) << 8) << 3)) * (5 * Z2), y2 += (M2 += 8191 & (o2 >>> 10 | (i2 = 255 & r[t + 4] | (255 & r[t + 5]) << 8) << 6)) * (5 * I2), y2 += (m2 += 8191 & (i2 >>> 7 | (h2 = 255 & r[t + 6] | (255 & r[t + 7]) << 8) << 9)) * (5 * F2), c2 = (y2 += (B2 += 8191 & (h2 >>> 4 | (a2 = 255 & r[t + 8] | (255 & r[t + 9]) << 8) << 12)) * (5 * C2)) >>> 13, y2 &= 8191, y2 += (S2 += a2 >>> 1 & 8191) * (5 * O2), y2 += (k2 += 8191 & (a2 >>> 14 | (f2 = 255 & r[t + 10] | (255 & r[t + 11]) << 8) << 2)) * (5 * N2), y2 += (K2 += 8191 & (f2 >>> 11 | (s2 = 255 & r[t + 12] | (255 & r[t + 13]) << 8) << 5)) * (5 * P2), y2 += (Y2 += 8191 & (s2 >>> 8 | (u2 = 255 & r[t + 14] | (255 & r[t + 15]) << 8) << 8)) * (5 * R2), l2 = c2 += (y2 += (L2 += u2 >>> 5 | d2) * (5 * z2)) >>> 13, l2 += E2 * z2, l2 += x2 * T2, l2 += M2 * (5 * Z2), l2 += m2 * (5 * I2), c2 = (l2 += B2 * (5 * F2)) >>> 13, l2 &= 8191, l2 += S2 * (5 * C2), l2 += k2 * (5 * O2), l2 += K2 * (5 * N2), l2 += Y2 * (5 * P2), c2 += (l2 += L2 * (5 * R2)) >>> 13, l2 &= 8191, w2 = c2, w2 += E2 * R2, w2 += x2 * z2, w2 += M2 * T2, w2 += m2 * (5 * Z2), c2 = (w2 += B2 * (5 * I2)) >>> 13, w2 &= 8191, w2 += S2 * (5 * F2), w2 += k2 * (5 * C2), w2 += K2 * (5 * O2), w2 += Y2 * (5 * N2), v2 = c2 += (w2 += L2 * (5 * P2)) >>> 13, v2 += E2 * P2, v2 += x2 * R2, v2 += M2 * z2, v2 += m2 * T2, c2 = (v2 += B2 * (5 * Z2)) >>> 13, v2 &= 8191, v2 += S2 * (5 * I2), v2 += k2 * (5 * F2), v2 += K2 * (5 * C2), v2 += Y2 * (5 * O2), p2 = c2 += (v2 += L2 * (5 * N2)) >>> 13, p2 += E2 * N2, p2 += x2 * P2, p2 += M2 * R2, p2 += m2 * z2, c2 = (p2 += B2 * T2) >>> 13, p2 &= 8191, p2 += S2 * (5 * Z2), p2 += k2 * (5 * I2), p2 += K2 * (5 * F2), p2 += Y2 * (5 * C2), b2 = c2 += (p2 += L2 * (5 * O2)) >>> 13, b2 += E2 * O2, b2 += x2 * N2, b2 += M2 * P2, b2 += m2 * R2, c2 = (b2 += B2 * z2) >>> 13, b2 &= 8191, b2 += S2 * T2, b2 += k2 * (5 * Z2), b2 += K2 * (5 * I2), b2 += Y2 * (5 * F2), g2 = c2 += (b2 += L2 * (5 * C2)) >>> 13, g2 += E2 * C2, g2 += x2 * O2, g2 += M2 * N2, g2 += m2 * P2, c2 = (g2 += B2 * R2) >>> 13, g2 &= 8191, g2 += S2 * z2, g2 += k2 * T2, g2 += K2 * (5 * Z2), g2 += Y2 * (5 * I2), A2 = c2 += (g2 += L2 * (5 * F2)) >>> 13, A2 += E2 * F2, A2 += x2 * C2, A2 += M2 * O2, A2 += m2 * N2, c2 = (A2 += B2 * P2) >>> 13, A2 &= 8191, A2 += S2 * R2, A2 += k2 * z2, A2 += K2 * T2, A2 += Y2 * (5 * Z2), _2 = c2 += (A2 += L2 * (5 * I2)) >>> 13, _2 += E2 * I2, _2 += x2 * F2, _2 += M2 * C2, _2 += m2 * O2, c2 = (_2 += B2 * N2) >>> 13, _2 &= 8191, _2 += S2 * P2, _2 += k2 * R2, _2 += K2 * z2, _2 += Y2 * T2, U2 = c2 += (_2 += L2 * (5 * Z2)) >>> 13, U2 += E2 * Z2, U2 += x2 * I2, U2 += M2 * F2, U2 += m2 * C2, c2 = (U2 += B2 * O2) >>> 13, U2 &= 8191, U2 += S2 * N2, U2 += k2 * P2, U2 += K2 * R2, U2 += Y2 * z2, E2 = y2 = 8191 & (c2 = (c2 = ((c2 += (U2 += L2 * T2) >>> 13) << 2) + c2 | 0) + (y2 &= 8191) | 0), x2 = l2 += c2 >>>= 13, M2 = w2 &= 8191, m2 = v2 &= 8191, B2 = p2 &= 8191, S2 = b2 &= 8191, k2 = g2 &= 8191, K2 = A2 &= 8191, Y2 = _2 &= 8191, L2 = U2 &= 8191, t += 16, n2 -= 16;
-          this.h[0] = E2, this.h[1] = x2, this.h[2] = M2, this.h[3] = m2, this.h[4] = B2, this.h[5] = S2, this.h[6] = k2, this.h[7] = K2, this.h[8] = Y2, this.h[9] = L2;
-        }, m.prototype.finish = function(r, t) {
-          var n2, e2, o2, i2, h2 = new Uint16Array(10);
-          if (this.leftover) {
-            for (i2 = this.leftover, this.buffer[i2++] = 1; i2 < 16; i2++) this.buffer[i2] = 0;
-            this.fin = 1, this.blocks(this.buffer, 0, 16);
-          }
-          for (n2 = this.h[1] >>> 13, this.h[1] &= 8191, i2 = 2; i2 < 10; i2++) this.h[i2] += n2, n2 = this.h[i2] >>> 13, this.h[i2] &= 8191;
-          for (this.h[0] += 5 * n2, n2 = this.h[0] >>> 13, this.h[0] &= 8191, this.h[1] += n2, n2 = this.h[1] >>> 13, this.h[1] &= 8191, this.h[2] += n2, h2[0] = this.h[0] + 5, n2 = h2[0] >>> 13, h2[0] &= 8191, i2 = 1; i2 < 10; i2++) h2[i2] = this.h[i2] + n2, n2 = h2[i2] >>> 13, h2[i2] &= 8191;
-          for (h2[9] -= 8192, e2 = (1 ^ n2) - 1, i2 = 0; i2 < 10; i2++) h2[i2] &= e2;
-          for (e2 = ~e2, i2 = 0; i2 < 10; i2++) this.h[i2] = this.h[i2] & e2 | h2[i2];
-          for (this.h[0] = 65535 & (this.h[0] | this.h[1] << 13), this.h[1] = 65535 & (this.h[1] >>> 3 | this.h[2] << 10), this.h[2] = 65535 & (this.h[2] >>> 6 | this.h[3] << 7), this.h[3] = 65535 & (this.h[3] >>> 9 | this.h[4] << 4), this.h[4] = 65535 & (this.h[4] >>> 12 | this.h[5] << 1 | this.h[6] << 14), this.h[5] = 65535 & (this.h[6] >>> 2 | this.h[7] << 11), this.h[6] = 65535 & (this.h[7] >>> 5 | this.h[8] << 8), this.h[7] = 65535 & (this.h[8] >>> 8 | this.h[9] << 5), o2 = this.h[0] + this.pad[0], this.h[0] = 65535 & o2, i2 = 1; i2 < 8; i2++) o2 = (this.h[i2] + this.pad[i2] | 0) + (o2 >>> 16) | 0, this.h[i2] = 65535 & o2;
-          r[t + 0] = this.h[0] >>> 0 & 255, r[t + 1] = this.h[0] >>> 8 & 255, r[t + 2] = this.h[1] >>> 0 & 255, r[t + 3] = this.h[1] >>> 8 & 255, r[t + 4] = this.h[2] >>> 0 & 255, r[t + 5] = this.h[2] >>> 8 & 255, r[t + 6] = this.h[3] >>> 0 & 255, r[t + 7] = this.h[3] >>> 8 & 255, r[t + 8] = this.h[4] >>> 0 & 255, r[t + 9] = this.h[4] >>> 8 & 255, r[t + 10] = this.h[5] >>> 0 & 255, r[t + 11] = this.h[5] >>> 8 & 255, r[t + 12] = this.h[6] >>> 0 & 255, r[t + 13] = this.h[6] >>> 8 & 255, r[t + 14] = this.h[7] >>> 0 & 255, r[t + 15] = this.h[7] >>> 8 & 255;
-        }, m.prototype.update = function(r, t, n2) {
-          var e2, o2;
-          if (this.leftover) {
-            for (n2 < (o2 = 16 - this.leftover) && (o2 = n2), e2 = 0; e2 < o2; e2++) this.buffer[this.leftover + e2] = r[t + e2];
-            if (n2 -= o2, t += o2, this.leftover += o2, this.leftover < 16) return;
-            this.blocks(this.buffer, 0, 16), this.leftover = 0;
-          }
-          if (16 <= n2 && (o2 = n2 - n2 % 16, this.blocks(r, t, o2), t += o2, n2 -= o2), n2) {
-            for (e2 = 0; e2 < n2; e2++) this.buffer[this.leftover + e2] = r[t + e2];
-            this.leftover += n2;
-          }
-        };
-        var j = k, H = K;
-        var J = [1116352408, 3609767458, 1899447441, 602891725, 3049323471, 3964484399, 3921009573, 2173295548, 961987163, 4081628472, 1508970993, 3053834265, 2453635748, 2937671579, 2870763221, 3664609560, 3624381080, 2734883394, 310598401, 1164996542, 607225278, 1323610764, 1426881987, 3590304994, 1925078388, 4068182383, 2162078206, 991336113, 2614888103, 633803317, 3248222580, 3479774868, 3835390401, 2666613458, 4022224774, 944711139, 264347078, 2341262773, 604807628, 2007800933, 770255983, 1495990901, 1249150122, 1856431235, 1555081692, 3175218132, 1996064986, 2198950837, 2554220882, 3999719339, 2821834349, 766784016, 2952996808, 2566594879, 3210313671, 3203337956, 3336571891, 1034457026, 3584528711, 2466948901, 113926993, 3758326383, 338241895, 168717936, 666307205, 1188179964, 773529912, 1546045734, 1294757372, 1522805485, 1396182291, 2643833823, 1695183700, 2343527390, 1986661051, 1014477480, 2177026350, 1206759142, 2456956037, 344077627, 2730485921, 1290863460, 2820302411, 3158454273, 3259730800, 3505952657, 3345764771, 106217008, 3516065817, 3606008344, 3600352804, 1432725776, 4094571909, 1467031594, 275423344, 851169720, 430227734, 3100823752, 506948616, 1363258195, 659060556, 3750685593, 883997877, 3785050280, 958139571, 3318307427, 1322822218, 3812723403, 1537002063, 2003034995, 1747873779, 3602036899, 1955562222, 1575990012, 2024104815, 1125592928, 2227730452, 2716904306, 2361852424, 442776044, 2428436474, 593698344, 2756734187, 3733110249, 3204031479, 2999351573, 3329325298, 3815920427, 3391569614, 3928383900, 3515267271, 566280711, 3940187606, 3454069534, 4118630271, 4000239992, 116418474, 1914138554, 174292421, 2731055270, 289380356, 3203993006, 460393269, 320620315, 685471733, 587496836, 852142971, 1086792851, 1017036298, 365543100, 1126000580, 2618297676, 1288033470, 3409855158, 1501505948, 4234509866, 1607167915, 987167468, 1816402316, 1246189591];
-        function Q(r, t, n2, e2) {
-          for (var o2, i2, h2, a2, f2, s2, u2, c2, y2, l2, w2, v2, p2, b2, g2, A2, _2, U2, d2, E2, x2, M2, m2, B2, S2 = new Int32Array(16), k2 = new Int32Array(16), K2 = r[0], Y2 = r[1], L2 = r[2], T2 = r[3], z2 = r[4], R2 = r[5], P2 = r[6], N2 = r[7], O2 = t[0], C2 = t[1], F2 = t[2], I2 = t[3], Z2 = t[4], G2 = t[5], q2 = t[6], D2 = t[7], V2 = 0; 128 <= e2; ) {
-            for (_2 = 0; _2 < 16; _2++) U2 = 8 * _2 + V2, S2[_2] = n2[U2 + 0] << 24 | n2[U2 + 1] << 16 | n2[U2 + 2] << 8 | n2[U2 + 3], k2[_2] = n2[U2 + 4] << 24 | n2[U2 + 5] << 16 | n2[U2 + 6] << 8 | n2[U2 + 7];
-            for (_2 = 0; _2 < 80; _2++) if (o2 = Y2, i2 = L2, h2 = T2, c2 = C2, y2 = F2, l2 = I2, x2 = 65535 & (E2 = D2), M2 = E2 >>> 16, m2 = 65535 & (d2 = N2), B2 = d2 >>> 16, x2 += 65535 & (E2 = ((w2 = Z2) >>> 14 | (a2 = z2) << 18) ^ (Z2 >>> 18 | z2 << 14) ^ (z2 >>> 9 | Z2 << 23)), M2 += E2 >>> 16, m2 += 65535 & (d2 = (z2 >>> 14 | Z2 << 18) ^ (z2 >>> 18 | Z2 << 14) ^ (Z2 >>> 9 | z2 << 23)), B2 += d2 >>> 16, x2 += 65535 & (E2 = Z2 & (v2 = G2) ^ ~Z2 & (p2 = q2)), M2 += E2 >>> 16, m2 += 65535 & (d2 = z2 & (f2 = R2) ^ ~z2 & (s2 = P2)), B2 += d2 >>> 16, d2 = J[2 * _2], x2 += 65535 & (E2 = J[2 * _2 + 1]), M2 += E2 >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, d2 = S2[_2 % 16], M2 += (E2 = k2[_2 % 16]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16, x2 = 65535 & (E2 = A2 = 65535 & x2 | M2 << 16), M2 = E2 >>> 16, m2 = 65535 & (d2 = g2 = 65535 & m2 | (B2 += m2 >>> 16) << 16), B2 = d2 >>> 16, x2 += 65535 & (E2 = (O2 >>> 28 | K2 << 4) ^ (K2 >>> 2 | O2 << 30) ^ (K2 >>> 7 | O2 << 25)), M2 += E2 >>> 16, m2 += 65535 & (d2 = (K2 >>> 28 | O2 << 4) ^ (O2 >>> 2 | K2 << 30) ^ (O2 >>> 7 | K2 << 25)), B2 += d2 >>> 16, M2 += (E2 = O2 & C2 ^ O2 & F2 ^ C2 & F2) >>> 16, m2 += 65535 & (d2 = K2 & Y2 ^ K2 & L2 ^ Y2 & L2), B2 += d2 >>> 16, u2 = 65535 & (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) | (B2 += m2 >>> 16) << 16, b2 = 65535 & x2 | M2 << 16, x2 = 65535 & (E2 = l2), M2 = E2 >>> 16, m2 = 65535 & (d2 = h2), B2 = d2 >>> 16, M2 += (E2 = A2) >>> 16, m2 += 65535 & (d2 = g2), B2 += d2 >>> 16, Y2 = K2, L2 = o2, T2 = i2, z2 = h2 = 65535 & (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) | (B2 += m2 >>> 16) << 16, R2 = a2, P2 = f2, N2 = s2, K2 = u2, C2 = O2, F2 = c2, I2 = y2, Z2 = l2 = 65535 & x2 | M2 << 16, G2 = w2, q2 = v2, D2 = p2, O2 = b2, _2 % 16 == 15) for (U2 = 0; U2 < 16; U2++) d2 = S2[U2], x2 = 65535 & (E2 = k2[U2]), M2 = E2 >>> 16, m2 = 65535 & d2, B2 = d2 >>> 16, d2 = S2[(U2 + 9) % 16], x2 += 65535 & (E2 = k2[(U2 + 9) % 16]), M2 += E2 >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, g2 = S2[(U2 + 1) % 16], x2 += 65535 & (E2 = ((A2 = k2[(U2 + 1) % 16]) >>> 1 | g2 << 31) ^ (A2 >>> 8 | g2 << 24) ^ (A2 >>> 7 | g2 << 25)), M2 += E2 >>> 16, m2 += 65535 & (d2 = (g2 >>> 1 | A2 << 31) ^ (g2 >>> 8 | A2 << 24) ^ g2 >>> 7), B2 += d2 >>> 16, g2 = S2[(U2 + 14) % 16], M2 += (E2 = ((A2 = k2[(U2 + 14) % 16]) >>> 19 | g2 << 13) ^ (g2 >>> 29 | A2 << 3) ^ (A2 >>> 6 | g2 << 26)) >>> 16, m2 += 65535 & (d2 = (g2 >>> 19 | A2 << 13) ^ (A2 >>> 29 | g2 << 3) ^ g2 >>> 6), B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, S2[U2] = 65535 & m2 | B2 << 16, k2[U2] = 65535 & x2 | M2 << 16;
-            x2 = 65535 & (E2 = O2), M2 = E2 >>> 16, m2 = 65535 & (d2 = K2), B2 = d2 >>> 16, d2 = r[0], M2 += (E2 = t[0]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, r[0] = K2 = 65535 & m2 | B2 << 16, t[0] = O2 = 65535 & x2 | M2 << 16, x2 = 65535 & (E2 = C2), M2 = E2 >>> 16, m2 = 65535 & (d2 = Y2), B2 = d2 >>> 16, d2 = r[1], M2 += (E2 = t[1]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, r[1] = Y2 = 65535 & m2 | B2 << 16, t[1] = C2 = 65535 & x2 | M2 << 16, x2 = 65535 & (E2 = F2), M2 = E2 >>> 16, m2 = 65535 & (d2 = L2), B2 = d2 >>> 16, d2 = r[2], M2 += (E2 = t[2]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, r[2] = L2 = 65535 & m2 | B2 << 16, t[2] = F2 = 65535 & x2 | M2 << 16, x2 = 65535 & (E2 = I2), M2 = E2 >>> 16, m2 = 65535 & (d2 = T2), B2 = d2 >>> 16, d2 = r[3], M2 += (E2 = t[3]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, r[3] = T2 = 65535 & m2 | B2 << 16, t[3] = I2 = 65535 & x2 | M2 << 16, x2 = 65535 & (E2 = Z2), M2 = E2 >>> 16, m2 = 65535 & (d2 = z2), B2 = d2 >>> 16, d2 = r[4], M2 += (E2 = t[4]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, r[4] = z2 = 65535 & m2 | B2 << 16, t[4] = Z2 = 65535 & x2 | M2 << 16, x2 = 65535 & (E2 = G2), M2 = E2 >>> 16, m2 = 65535 & (d2 = R2), B2 = d2 >>> 16, d2 = r[5], M2 += (E2 = t[5]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, r[5] = R2 = 65535 & m2 | B2 << 16, t[5] = G2 = 65535 & x2 | M2 << 16, x2 = 65535 & (E2 = q2), M2 = E2 >>> 16, m2 = 65535 & (d2 = P2), B2 = d2 >>> 16, d2 = r[6], M2 += (E2 = t[6]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, r[6] = P2 = 65535 & m2 | B2 << 16, t[6] = q2 = 65535 & x2 | M2 << 16, x2 = 65535 & (E2 = D2), M2 = E2 >>> 16, m2 = 65535 & (d2 = N2), B2 = d2 >>> 16, d2 = r[7], M2 += (E2 = t[7]) >>> 16, m2 += 65535 & d2, B2 += d2 >>> 16, B2 += (m2 += (M2 += (x2 += 65535 & E2) >>> 16) >>> 16) >>> 16, r[7] = N2 = 65535 & m2 | B2 << 16, t[7] = D2 = 65535 & x2 | M2 << 16, V2 += 128, e2 -= 128;
-          }
-          return e2;
-        }
-        function W(r, t, n2) {
-          var e2, o2 = new Int32Array(8), i2 = new Int32Array(8), h2 = new Uint8Array(256), a2 = n2;
-          for (o2[0] = 1779033703, o2[1] = 3144134277, o2[2] = 1013904242, o2[3] = 2773480762, o2[4] = 1359893119, o2[5] = 2600822924, o2[6] = 528734635, o2[7] = 1541459225, i2[0] = 4089235720, i2[1] = 2227873595, i2[2] = 4271175723, i2[3] = 1595750129, i2[4] = 2917565137, i2[5] = 725511199, i2[6] = 4215389547, i2[7] = 327033209, Q(o2, i2, t, n2), n2 %= 128, e2 = 0; e2 < n2; e2++) h2[e2] = t[a2 - n2 + e2];
-          for (h2[n2] = 128, h2[(n2 = 256 - 128 * (n2 < 112 ? 1 : 0)) - 9] = 0, f(h2, n2 - 8, a2 / 536870912 | 0, a2 << 3), Q(o2, i2, h2, n2), e2 = 0; e2 < 8; e2++) f(r, 8 * e2, o2[e2], i2[e2]);
-          return 0;
-        }
-        function $3(r, t) {
-          var n2 = v(), e2 = v(), o2 = v(), i2 = v(), h2 = v(), a2 = v(), f2 = v(), s2 = v(), u2 = v();
-          C(n2, r[1], r[0]), C(u2, t[1], t[0]), F(n2, n2, u2), O(e2, r[0], r[1]), O(u2, t[0], t[1]), F(e2, e2, u2), F(o2, r[3], t[3]), F(o2, o2, y), F(i2, r[2], t[2]), O(i2, i2, i2), C(h2, e2, n2), C(a2, i2, o2), O(f2, i2, o2), O(s2, e2, n2), F(r[0], h2, a2), F(r[1], s2, f2), F(r[2], f2, a2), F(r[3], h2, s2);
-        }
-        function rr(r, t, n2) {
-          var e2;
-          for (e2 = 0; e2 < 4; e2++) T(r[e2], t[e2], n2);
-        }
-        function tr(r, t) {
-          var n2 = v(), e2 = v(), o2 = v();
-          Z(o2, t[2]), F(n2, t[0], o2), F(e2, t[1], o2), z(r, e2), r[31] ^= P(n2) << 7;
-        }
-        function nr(r, t, n2) {
-          var e2, o2;
-          for (Y(r[0], s), Y(r[1], u), Y(r[2], u), Y(r[3], s), o2 = 255; 0 <= o2; --o2) rr(r, t, e2 = n2[o2 / 8 | 0] >> (7 & o2) & 1), $3(t, r), $3(r, r), rr(r, t, e2);
-        }
-        function er(r, t) {
-          var n2 = [v(), v(), v(), v()];
-          Y(n2[0], e), Y(n2[1], a), Y(n2[2], u), F(n2[3], e, a), nr(r, n2, t);
-        }
-        function or(r, t, n2) {
-          var e2, o2 = new Uint8Array(64), i2 = [v(), v(), v(), v()];
-          for (n2 || h(t, 32), W(o2, t, 32), o2[0] &= 248, o2[31] &= 127, o2[31] |= 64, er(i2, o2), tr(r, i2), e2 = 0; e2 < 32; e2++) t[e2 + 32] = r[e2];
-          return 0;
-        }
-        var ir = new Float64Array([237, 211, 245, 92, 26, 99, 18, 88, 214, 156, 247, 162, 222, 249, 222, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16]);
-        function hr(r, t) {
-          var n2, e2, o2, i2;
-          for (e2 = 63; 32 <= e2; --e2) {
-            for (n2 = 0, o2 = e2 - 32, i2 = e2 - 12; o2 < i2; ++o2) t[o2] += n2 - 16 * t[e2] * ir[o2 - (e2 - 32)], n2 = Math.floor((t[o2] + 128) / 256), t[o2] -= 256 * n2;
-            t[o2] += n2, t[e2] = 0;
-          }
-          for (o2 = n2 = 0; o2 < 32; o2++) t[o2] += n2 - (t[31] >> 4) * ir[o2], n2 = t[o2] >> 8, t[o2] &= 255;
-          for (o2 = 0; o2 < 32; o2++) t[o2] -= n2 * ir[o2];
-          for (e2 = 0; e2 < 32; e2++) t[e2 + 1] += t[e2] >> 8, r[e2] = 255 & t[e2];
-        }
-        function ar(r) {
-          var t, n2 = new Float64Array(64);
-          for (t = 0; t < 64; t++) n2[t] = r[t];
-          for (t = 0; t < 64; t++) r[t] = 0;
-          hr(r, n2);
-        }
-        function fr(r, t, n2, e2) {
-          var o2, i2, h2 = new Uint8Array(64), a2 = new Uint8Array(64), f2 = new Uint8Array(64), s2 = new Float64Array(64), u2 = [v(), v(), v(), v()];
-          W(h2, e2, 32), h2[0] &= 248, h2[31] &= 127, h2[31] |= 64;
-          var c2 = n2 + 64;
-          for (o2 = 0; o2 < n2; o2++) r[64 + o2] = t[o2];
-          for (o2 = 0; o2 < 32; o2++) r[32 + o2] = h2[32 + o2];
-          for (W(f2, r.subarray(32), n2 + 32), ar(f2), er(u2, f2), tr(r, u2), o2 = 32; o2 < 64; o2++) r[o2] = e2[o2];
-          for (W(a2, r, n2 + 64), ar(a2), o2 = 0; o2 < 64; o2++) s2[o2] = 0;
-          for (o2 = 0; o2 < 32; o2++) s2[o2] = f2[o2];
-          for (o2 = 0; o2 < 32; o2++) for (i2 = 0; i2 < 32; i2++) s2[o2 + i2] += a2[o2] * h2[i2];
-          return hr(r.subarray(32), s2), c2;
-        }
-        function sr(r, t, n2, e2) {
-          var o2, i2 = new Uint8Array(32), h2 = new Uint8Array(64), a2 = [v(), v(), v(), v()], f2 = [v(), v(), v(), v()];
-          if (n2 < 64) return -1;
-          if ((function(r2, t2) {
-            var n3 = v(), e3 = v(), o3 = v(), i3 = v(), h3 = v(), a3 = v(), f3 = v();
-            if (Y(r2[2], u), N(r2[1], t2), I(o3, r2[1]), F(i3, o3, c), C(o3, o3, r2[2]), O(i3, r2[2], i3), I(h3, i3), I(a3, h3), F(f3, a3, h3), F(n3, f3, o3), F(n3, n3, i3), G(n3, n3), F(n3, n3, o3), F(n3, n3, i3), F(n3, n3, i3), F(r2[0], n3, i3), I(e3, r2[0]), F(e3, e3, i3), R(e3, o3) && F(r2[0], r2[0], l), I(e3, r2[0]), F(e3, e3, i3), R(e3, o3)) return 1;
-            P(r2[0]) === t2[31] >> 7 && C(r2[0], s, r2[0]), F(r2[3], r2[0], r2[1]);
-          })(f2, e2)) return -1;
-          for (o2 = 0; o2 < n2; o2++) r[o2] = t[o2];
-          for (o2 = 0; o2 < 32; o2++) r[o2 + 32] = e2[o2];
-          if (W(h2, r, n2), ar(h2), nr(a2, f2, h2), er(f2, t.subarray(32)), $3(a2, f2), tr(i2, a2), n2 -= 64, g(t, 0, i2, 0)) {
-            for (o2 = 0; o2 < n2; o2++) r[o2] = 0;
-            return -1;
-          }
-          for (o2 = 0; o2 < n2; o2++) r[o2] = t[o2 + 64];
-          return n2;
-        }
-        function ur(r, t) {
-          if (32 !== r.length) throw new Error("bad key size");
-          if (24 !== t.length) throw new Error("bad nonce size");
-        }
-        function cr() {
-          for (var r = 0; r < arguments.length; r++) if (!(arguments[r] instanceof Uint8Array)) throw new TypeError("unexpected type, use Uint8Array");
-        }
-        function yr(r) {
-          for (var t = 0; t < r.length; t++) r[t] = 0;
-        }
-        i.lowlevel = { crypto_core_hsalsa20: _, crypto_stream_xor: M, crypto_stream: x, crypto_stream_salsa20_xor: d, crypto_stream_salsa20: E, crypto_onetimeauth: B, crypto_onetimeauth_verify: S, crypto_verify_16: b, crypto_verify_32: g, crypto_secretbox: k, crypto_secretbox_open: K, crypto_scalarmult: q, crypto_scalarmult_base: D, crypto_box_beforenm: X, crypto_box_afternm: j, crypto_box: function(r, t, n2, e2, o2, i2) {
-          var h2 = new Uint8Array(32);
-          return X(h2, o2, i2), j(r, t, n2, e2, h2);
-        }, crypto_box_open: function(r, t, n2, e2, o2, i2) {
-          var h2 = new Uint8Array(32);
-          return X(h2, o2, i2), H(r, t, n2, e2, h2);
-        }, crypto_box_keypair: V, crypto_hash: W, crypto_sign: fr, crypto_sign_keypair: or, crypto_sign_open: sr, crypto_secretbox_KEYBYTES: 32, crypto_secretbox_NONCEBYTES: 24, crypto_secretbox_ZEROBYTES: 32, crypto_secretbox_BOXZEROBYTES: 16, crypto_scalarmult_BYTES: 32, crypto_scalarmult_SCALARBYTES: 32, crypto_box_PUBLICKEYBYTES: 32, crypto_box_SECRETKEYBYTES: 32, crypto_box_BEFORENMBYTES: 32, crypto_box_NONCEBYTES: 24, crypto_box_ZEROBYTES: 32, crypto_box_BOXZEROBYTES: 16, crypto_sign_BYTES: 64, crypto_sign_PUBLICKEYBYTES: 32, crypto_sign_SECRETKEYBYTES: 64, crypto_sign_SEEDBYTES: 32, crypto_hash_BYTES: 64, gf: v, D: c, L: ir, pack25519: z, unpack25519: N, M: F, A: O, S: I, Z: C, pow2523: G, add: $3, set25519: Y, modL: hr, scalarmult: nr, scalarbase: er }, i.randomBytes = function(r) {
-          var t = new Uint8Array(r);
-          return h(t, r), t;
-        }, i.secretbox = function(r, t, n2) {
-          cr(r, t, n2), ur(n2, t);
-          for (var e2 = new Uint8Array(32 + r.length), o2 = new Uint8Array(e2.length), i2 = 0; i2 < r.length; i2++) e2[i2 + 32] = r[i2];
-          return k(o2, e2, e2.length, t, n2), o2.subarray(16);
-        }, i.secretbox.open = function(r, t, n2) {
-          cr(r, t, n2), ur(n2, t);
-          for (var e2 = new Uint8Array(16 + r.length), o2 = new Uint8Array(e2.length), i2 = 0; i2 < r.length; i2++) e2[i2 + 16] = r[i2];
-          return e2.length < 32 || 0 !== K(o2, e2, e2.length, t, n2) ? null : o2.subarray(32);
-        }, i.secretbox.keyLength = 32, i.secretbox.nonceLength = 24, i.secretbox.overheadLength = 16, i.scalarMult = function(r, t) {
-          if (cr(r, t), 32 !== r.length) throw new Error("bad n size");
-          if (32 !== t.length) throw new Error("bad p size");
-          var n2 = new Uint8Array(32);
-          return q(n2, r, t), n2;
-        }, i.scalarMult.base = function(r) {
-          if (cr(r), 32 !== r.length) throw new Error("bad n size");
-          var t = new Uint8Array(32);
-          return D(t, r), t;
-        }, i.scalarMult.scalarLength = 32, i.scalarMult.groupElementLength = 32, i.box = function(r, t, n2, e2) {
-          var o2 = i.box.before(n2, e2);
-          return i.secretbox(r, t, o2);
-        }, i.box.before = function(r, t) {
-          cr(r, t), (function(r2, t2) {
-            if (32 !== r2.length) throw new Error("bad public key size");
-            if (32 !== t2.length) throw new Error("bad secret key size");
-          })(r, t);
-          var n2 = new Uint8Array(32);
-          return X(n2, r, t), n2;
-        }, i.box.after = i.secretbox, i.box.open = function(r, t, n2, e2) {
-          var o2 = i.box.before(n2, e2);
-          return i.secretbox.open(r, t, o2);
-        }, i.box.open.after = i.secretbox.open, i.box.keyPair = function() {
-          var r = new Uint8Array(32), t = new Uint8Array(32);
-          return V(r, t), { publicKey: r, secretKey: t };
-        }, i.box.keyPair.fromSecretKey = function(r) {
-          if (cr(r), 32 !== r.length) throw new Error("bad secret key size");
-          var t = new Uint8Array(32);
-          return D(t, r), { publicKey: t, secretKey: new Uint8Array(r) };
-        }, i.box.publicKeyLength = 32, i.box.secretKeyLength = 32, i.box.sharedKeyLength = 32, i.box.nonceLength = 24, i.box.overheadLength = i.secretbox.overheadLength, i.sign = function(r, t) {
-          if (cr(r, t), 64 !== t.length) throw new Error("bad secret key size");
-          var n2 = new Uint8Array(64 + r.length);
-          return fr(n2, r, r.length, t), n2;
-        }, i.sign.open = function(r, t) {
-          if (cr(r, t), 32 !== t.length) throw new Error("bad public key size");
-          var n2 = new Uint8Array(r.length), e2 = sr(n2, r, r.length, t);
-          if (e2 < 0) return null;
-          for (var o2 = new Uint8Array(e2), i2 = 0; i2 < o2.length; i2++) o2[i2] = n2[i2];
-          return o2;
-        }, i.sign.detached = function(r, t) {
-          for (var n2 = i.sign(r, t), e2 = new Uint8Array(64), o2 = 0; o2 < e2.length; o2++) e2[o2] = n2[o2];
-          return e2;
-        }, i.sign.detached.verify = function(r, t, n2) {
-          if (cr(r, t, n2), 64 !== t.length) throw new Error("bad signature size");
-          if (32 !== n2.length) throw new Error("bad public key size");
-          var e2, o2 = new Uint8Array(64 + r.length), i2 = new Uint8Array(64 + r.length);
-          for (e2 = 0; e2 < 64; e2++) o2[e2] = t[e2];
-          for (e2 = 0; e2 < r.length; e2++) o2[e2 + 64] = r[e2];
-          return 0 <= sr(i2, o2, o2.length, n2);
-        }, i.sign.keyPair = function() {
-          var r = new Uint8Array(32), t = new Uint8Array(64);
-          return or(r, t), { publicKey: r, secretKey: t };
-        }, i.sign.keyPair.fromSecretKey = function(r) {
-          if (cr(r), 64 !== r.length) throw new Error("bad secret key size");
-          for (var t = new Uint8Array(32), n2 = 0; n2 < t.length; n2++) t[n2] = r[32 + n2];
-          return { publicKey: t, secretKey: new Uint8Array(r) };
-        }, i.sign.keyPair.fromSeed = function(r) {
-          if (cr(r), 32 !== r.length) throw new Error("bad seed size");
-          for (var t = new Uint8Array(32), n2 = new Uint8Array(64), e2 = 0; e2 < 32; e2++) n2[e2] = r[e2];
-          return or(t, n2, true), { publicKey: t, secretKey: n2 };
-        }, i.sign.publicKeyLength = 32, i.sign.secretKeyLength = 64, i.sign.seedLength = 32, i.sign.signatureLength = 64, i.hash = function(r) {
-          cr(r);
-          var t = new Uint8Array(64);
-          return W(t, r, r.length), t;
-        }, i.hash.hashLength = 64, i.verify = function(r, t) {
-          return cr(r, t), 0 !== r.length && 0 !== t.length && (r.length === t.length && 0 === w(r, 0, t, 0, r.length));
-        }, i.setPRNG = function(r) {
-          h = r;
-        }, (function() {
-          var o2 = "undefined" != typeof self ? self.crypto || self.msCrypto : null;
-          if (o2 && o2.getRandomValues) {
-            i.setPRNG(function(r, t) {
-              var n2, e2 = new Uint8Array(t);
-              for (n2 = 0; n2 < t; n2 += 65536) o2.getRandomValues(e2.subarray(n2, n2 + Math.min(t - n2, 65536)));
-              for (n2 = 0; n2 < t; n2++) r[n2] = e2[n2];
-              yr(e2);
-            });
-          } else "undefined" != typeof __require && (o2 = __require("crypto")) && o2.randomBytes && i.setPRNG(function(r, t) {
-            var n2, e2 = o2.randomBytes(t);
-            for (n2 = 0; n2 < t; n2++) r[n2] = e2[n2];
-            yr(e2);
-          });
-        })();
-      })("undefined" != typeof module && module.exports ? module.exports : self.nacl = self.nacl || {});
-      tweetnacl_default = module.exports;
-    }
-  });
-
-  // spiel/identity.js
-  function randomText(length) {
-    return Array.from(crypto.getRandomValues(new Uint8Array(length)), (byte) => ALPHABET[byte % 32]).join("");
-  }
-  function toHex(bytes) {
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  }
-  function fromHex(text, length) {
-    if (typeof text !== "string" || text.length !== length * 2 || !/^[0-9a-f]+$/.test(text)) return null;
-    return Uint8Array.from(text.match(/../g), (pair) => Number.parseInt(pair, 16));
-  }
-  function keyPairFrom(loginKey) {
-    const seed = tweetnacl_default.hash(encoder.encode(`fraktionen-seed-v1|${loginKey}`)).slice(0, 32);
-    return tweetnacl_default.sign.keyPair.fromSeed(seed);
-  }
-  function playerIdFrom(publicKey) {
-    const digest = tweetnacl_default.hash(encoder.encode(`fraktionen-id-v1|${toHex(publicKey)}`));
-    return group(Array.from(digest.slice(0, ID_LENGTH), (byte) => ALPHABET[byte % 32]).join(""), 4);
-  }
-  function readName(value) {
-    const name = String(value ?? "").trim();
-    if (!name || name.length > MAX_NAME_LENGTH) {
-      throw new Error(`Der Name muss 1 bis ${MAX_NAME_LENGTH} Zeichen lang sein.`);
-    }
-    return name;
-  }
-  function load() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      return saved && isValid(saved.loginKey, KEY_LENGTH) ? saved : null;
-    } catch {
-      return null;
-    }
-  }
-  function store(entry) {
-    if (entry) localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
-    else localStorage.removeItem(STORAGE_KEY);
-    notify();
-  }
-  function notify() {
-    const profile = getProfile();
-    listeners.forEach((listener) => listener(profile));
-  }
-  function getProfile() {
-    const saved = load();
-    if (!saved) return null;
-    return {
-      playerId: playerIdFrom(keyPairFrom(saved.loginKey).publicKey),
-      name: saved.name,
-      keySaved: Boolean(saved.keySaved)
-    };
-  }
-  function onProfileChange(listener) {
-    listeners.add(listener);
-    listener(getProfile());
-    return () => listeners.delete(listener);
-  }
-  function register(name) {
-    if (load()) throw new Error("Auf diesem Gerät ist schon eine Spieler-ID angemeldet.");
-    store({ loginKey: randomText(KEY_LENGTH), name: readName(name), keySaved: false });
-    return getProfile();
-  }
-  function login({ playerId, loginKey, name }) {
-    if (load()) throw new Error("Melde dich zuerst ab.");
-    const id = clean(playerId);
-    const key = clean(loginKey);
-    const matches = isValid(id, ID_LENGTH) && isValid(key, KEY_LENGTH) && clean(playerIdFrom(keyPairFrom(key).publicKey)) === id;
-    if (!matches) throw new Error("Spieler-ID und Anmeldeschlüssel passen nicht zusammen. Prüfe beide auf Tippfehler.");
-    store({ loginKey: key, name: readName(name), keySaved: true });
-    return getProfile();
-  }
-  function logout() {
-    store(null);
-  }
-  function rename(name) {
-    const saved = load();
-    if (!saved) throw new Error("Du bist nicht angemeldet.");
-    store({ ...saved, name: readName(name) });
-  }
-  function getLoginKey() {
-    const saved = load();
-    return saved ? group(saved.loginKey, 5) : null;
-  }
-  function markKeySaved() {
-    const saved = load();
-    if (saved) store({ ...saved, keySaved: true });
-  }
-  function proofMessage(roomCode, nonce) {
-    return encoder.encode(`fraktionen-join-v1|${roomCode}|${nonce}`);
-  }
-  function createNonce() {
-    return toHex(crypto.getRandomValues(new Uint8Array(32)));
-  }
-  function createSigner() {
-    const saved = load();
-    if (!saved) return null;
-    const keys = keyPairFrom(saved.loginKey);
-    return {
-      playerId: playerIdFrom(keys.publicKey),
-      prove({ roomCode, nonce }) {
-        if (!roomCode || !fromHex(nonce, 32)) throw new Error("Die Anfrage des Spielraums ist ungültig.");
-        return {
-          publicKey: toHex(keys.publicKey),
-          signature: toHex(tweetnacl_default.sign.detached(proofMessage(roomCode, nonce), keys.secretKey))
-        };
-      }
-    };
-  }
-  function verifyProof({ roomCode, nonce, proof }) {
-    const publicKey = fromHex(proof?.publicKey, 32);
-    const signature = fromHex(proof?.signature, 64);
-    if (!publicKey || !signature || !roomCode || !fromHex(nonce, 32)) return null;
-    return tweetnacl_default.sign.detached.verify(proofMessage(roomCode, nonce), signature, publicKey) ? playerIdFrom(publicKey) : null;
-  }
-  var STORAGE_KEY, ALPHABET, KEY_LENGTH, ID_LENGTH, MAX_NAME_LENGTH, encoder, listeners, clean, isValid, group;
-  var init_identity = __esm({
-    "spiel/identity.js"() {
-      init_tweetnacl();
-      STORAGE_KEY = "fraktionen-identity-v1";
-      ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      KEY_LENGTH = 26;
-      ID_LENGTH = 12;
-      MAX_NAME_LENGTH = 18;
-      encoder = new TextEncoder();
-      listeners = /* @__PURE__ */ new Set();
-      clean = (value) => String(value ?? "").toUpperCase().replace(/[\s-]/g, "");
-      isValid = (value, length) => value.length === length && [...value].every((char) => ALPHABET.includes(char));
-      group = (value, size) => value.match(new RegExp(`.{1,${size}}`, "g")).join("-");
-      if (typeof window !== "undefined") {
-        window.addEventListener("storage", (event) => {
-          if (event.key === STORAGE_KEY || event.key === null) notify();
-        });
-      }
     }
   });
 
@@ -3190,7 +2267,7 @@ body,
   });
 
   // spiel/room-host.js
-  function readName2(value) {
+  function readName(value) {
     const name = typeof value === "string" ? value.trim() : "";
     if (!name || name.length > 18) throw new Error("Der Name muss 1 bis 18 Zeichen lang sein.");
     return name;
@@ -3201,18 +2278,9 @@ body,
       ownerKey: playerKey,
       open: open === true,
       expiresAt: Date.now() + ROOM_LIFETIME_MS,
-      players: [{ key: playerKey, name: readName2(name) }],
+      players: [{ key: playerKey, name: readName(name) }],
       game: null
     };
-  }
-  function keyForPlayerId(playerId) {
-    return ID_PREFIX + playerId;
-  }
-  function isPlayerIdKey(playerKey) {
-    return playerKey.startsWith(ID_PREFIX);
-  }
-  function publicId(playerKey) {
-    return isPlayerIdKey(playerKey) ? playerKey.slice(ID_PREFIX.length) : null;
   }
   function findPlayer(room, playerKey) {
     return room.players.findIndex((player) => player.key === playerKey);
@@ -3226,7 +2294,7 @@ body,
     if (known >= 0) return known;
     if (room.game) throw new Error("Diese Partie läuft bereits. Nur wer schon mitspielt, kann wieder beitreten.");
     if (room.players.length >= MAX_PLAYERS) throw new Error("Dieser Spielraum ist voll.");
-    const newName = readName2(name);
+    const newName = readName(name);
     const lower = newName.toLocaleLowerCase("de");
     if (room.players.some((player) => player.name.toLocaleLowerCase("de") === lower)) {
       throw new Error(`Der Name „${newName}“ ist in diesem Raum schon vergeben. Wähle einen anderen Namen.`);
@@ -3254,7 +2322,7 @@ body,
       ownerKey: playerKey,
       open: raw.open === true,
       expiresAt: Math.min(raw.expiresAt, Date.now() + ROOM_LIFETIME_MS),
-      players: players.map((player) => ({ ...player, name: readName2(player.name) })),
+      players: players.map((player) => ({ ...player, name: readName(player.name) })),
       game: raw.game ?? null
     };
   }
@@ -3317,7 +2385,6 @@ body,
         players: room.players.map((player, id) => ({
           id,
           name: player.name,
-          playerId: publicId(player.key),
           owner: player.key === room.ownerKey,
           connected: isConnected(player.key)
         }))
@@ -3354,14 +2421,13 @@ body,
       }
     };
   }
-  var ROOM_LIFETIME_MS, MIN_PLAYERS, MAX_PLAYERS, ID_PREFIX;
+  var ROOM_LIFETIME_MS, MIN_PLAYERS, MAX_PLAYERS;
   var init_room_host = __esm({
     "spiel/room-host.js"() {
       init_game();
       ROOM_LIFETIME_MS = 72 * 60 * 60 * 1e3;
       MIN_PLAYERS = 3;
       MAX_PLAYERS = 6;
-      ID_PREFIX = "id:";
     }
   });
 
@@ -3389,13 +2455,12 @@ body,
         }
       }
     }
-    return joinAsGuest({ name, code, resume, withoutId: Boolean(hosted) });
+    return joinAsGuest({ name, code, resume });
   }
   async function openNewRoom({ name, open }) {
-    const signer = createSigner();
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const code = randomCode();
-      const room = createRoom({ code, name, playerKey: signer ? keyForPlayerId(signer.playerId) : randomKey(), open });
+      const room = createRoom({ code, name, playerKey: randomKey(), open });
       try {
         const peer = await openPeer(PEER_PREFIX + code);
         return { room, peer, release: await holdLock(`fraktionen-host-${code}`) };
@@ -3464,7 +2529,7 @@ body,
           conn.close();
           continue;
         }
-        if (room.game && !isPlayerIdKey(owner.key)) rememberSeat({ code: room.code, name: owner.name, key: owner.key });
+        if (room.game) rememberSeat({ code: room.code, name: owner.name, key: owner.key });
         peer.disconnect();
         for (const [other, guest] of connections) {
           send(guest, other === key ? { type: "handover-go" } : { type: "moved", name });
@@ -3500,19 +2565,14 @@ body,
       save();
       publish();
     }
-    function identify(message, nonce) {
-      if (message.proof) {
-        const playerId = verifyProof({ roomCode: room.code, nonce, proof: message.proof });
-        if (playerId) return keyForPlayerId(playerId);
-      } else if (typeof message.playerKey === "string" && /^[0-9a-f]{48}$/.test(message.playerKey)) {
-        return message.playerKey;
-      }
-      throw new Error("Deine Anmeldung konnte nicht bestätigt werden.");
+    function readPlayerKey(message) {
+      if (typeof message.playerKey === "string" && /^[0-9a-f]{48}$/.test(message.playerKey)) return message.playerKey;
+      throw new Error("Deine Fassung des Spiels passt nicht zu diesem Raum. Lade die neue Fassung.");
     }
     function accept(conn) {
       let playerKey = null;
-      let nonce = createNonce();
-      const challenge = () => send(conn, { type: "challenge", nonce });
+      let greeted = false;
+      const challenge = () => send(conn, { type: "challenge" });
       if (conn.open) challenge();
       else conn.on("open", challenge);
       const drop = () => {
@@ -3529,12 +2589,11 @@ body,
       conn.on("data", (message) => {
         if (message?.type === "handover-ok") onHandoverAnswer?.(conn);
         if (closed || !message || typeof message !== "object") return;
-        if (message.type === "hello" && !playerKey && nonce) {
-          const used = nonce;
-          nonce = null;
+        if (message.type === "hello" && !greeted) {
+          greeted = true;
           let key;
           try {
-            key = identify(message, used);
+            key = readPlayerKey(message);
             joinRoom(room, { name: message.name, playerKey: key });
           } catch (error) {
             send(conn, { type: "rejected", message: error.message });
@@ -3578,8 +2637,8 @@ body,
     announcer.update(openRoomInfo(room));
     return handle;
   }
-  async function joinAsGuest({ name, code, resume, withoutId }) {
-    const seat = await takeSeat({ name, code, resume, withoutId });
+  async function joinAsGuest({ name, code, resume }) {
+    const seat = await takeSeat({ name, code, resume });
     const pending = /* @__PURE__ */ new Map();
     let session = null;
     let closed = false;
@@ -3727,7 +2786,7 @@ body,
         await wait(RETRY_MS2);
       }
     }
-    if (!seat.signer) rememberSeat({ code, name, key: seat.key });
+    rememberSeat({ code, name, key: seat.key });
     return handle;
   }
   async function openGuestSession({ code, name, seat, onMessage, onLost }) {
@@ -3759,15 +2818,7 @@ body,
       conn.on("data", (message) => {
         if (done) return;
         if (message?.type === "challenge" && !welcomed) {
-          try {
-            send(conn, {
-              type: "hello",
-              name,
-              ...seat.signer ? { proof: seat.signer.prove({ roomCode: code, nonce: message.nonce }) } : { playerKey: seat.key }
-            });
-          } catch (error) {
-            end(error);
-          }
+          send(conn, { type: "hello", name, playerKey: seat.key });
         } else if (message?.type === "welcome" && !welcomed) {
           welcomed = true;
           clearTimeout(timer);
@@ -3855,17 +2906,12 @@ body,
     }, PING_MS);
     return () => clearInterval(timer);
   }
-  async function takeSeat({ name, code, resume, withoutId }) {
+  async function takeSeat({ name, code, resume }) {
     const lower = name.toLocaleLowerCase("de");
     const seats = (readStore(SEATS_KEY)[code]?.seats ?? []).filter((seat) => seat.name.toLocaleLowerCase("de") === lower);
     for (const seat of seats) {
       const release = await holdLock(`fraktionen-seat-${seat.key}`);
       if (release) return { key: seat.key, release };
-    }
-    const signer = withoutId ? null : createSigner();
-    if (signer) {
-      const release = await holdLock(`fraktionen-seat-${code}-${signer.playerId}`);
-      if (release) return { key: keyForPlayerId(signer.playerId), signer, release };
     }
     if (resume) throw seatInUse();
     const key = randomKey();
@@ -3937,7 +2983,6 @@ body,
         players: list(raw.players).map((player) => ({
           id: int(player.id),
           name: text(player.name),
-          playerId: player.playerId ? text(player.playerId) : null,
           owner: player.owner === true,
           connected: player.connected === true
         }))
@@ -3986,7 +3031,6 @@ body,
   var init_online_client = __esm({
     "spiel/online-client.js"() {
       init_game();
-      init_identity();
       init_online_config();
       init_open_rooms();
       init_room_host();
@@ -4012,8 +3056,7 @@ body,
   init_online_config();
 
   // spiel/platform.js
-  init_online_config();
-  var PUBLIC_WEB_URL = "";
+  var PUBLIC_WEB_URL = "https://derfalschemeddie.github.io/Fraktionen/";
   var APP_LINK_BASE = "fraktionen://join";
   var native = () => globalThis.FraktionenNative ?? null;
   function isNativeApp() {
@@ -4035,9 +3078,11 @@ body,
     nativeApp = isNativeApp(),
     pageUrl = globalThis.location?.href
   } = {}) {
-    if (!publicUrl && !nativeApp && pageUrl.startsWith("file:")) return "";
-    const url = new URL(publicUrl || (nativeApp ? APP_LINK_BASE : pageUrl));
-    if (!publicUrl && !nativeApp) url.hash = "";
+    const onWeb = !nativeApp && /^https?:/.test(pageUrl);
+    const base = onWeb ? pageUrl : publicUrl || (nativeApp ? APP_LINK_BASE : "");
+    if (!base) return "";
+    const url = new URL(base);
+    url.hash = "";
     url.searchParams.set("room", code);
     return url.toString();
   }
@@ -4046,115 +3091,28 @@ body,
     const isCode = (word) => /^[A-HJ-NP-Z2-9]{8}$/.test(word);
     return words.find(isCode) ?? cleanRoomCode(text);
   }
+  async function copyCode(code) {
+    await navigator.clipboard.writeText(code);
+  }
   async function shareInvite(code) {
-    const url = codeOnly ? "" : buildInviteUrl(code);
-    const text = `Spiel mit mir Fraktionen! Zugangscode: ${code}`;
-    if (native()) return native().share({ title: "Fraktionen", text: url ? `${text}
-${url}` : text });
-    await navigator.clipboard.writeText(url ? `${code} · ${url}` : code);
-    return url ? "copied" : "copied-code";
+    const text = `Spiel mit mir Fraktionen! ${buildInviteUrl(code)}
+Zugangscode: ${code}`;
+    if (native()) return native().share({ title: "Fraktionen", text });
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: "Fraktionen", text });
+        return "shared";
+      } catch (error) {
+        if (error.name === "AbortError") return "cancelled";
+      }
+    }
+    await navigator.clipboard.writeText(text);
+    return "copied";
   }
   function onInviteLink(callback) {
-    if (codeOnly) return;
     native()?.onOpenUrl((link) => {
       const code = readInviteCode(link);
       if (code) callback(code);
-    });
-  }
-
-  // spiel/account-ui.js
-  init_identity();
-  var $ = (selector) => document.querySelector(selector);
-  function initAccount({ onName } = {}) {
-    let currentId;
-    const showError = (message = "") => {
-      $("#account-error").textContent = message;
-      $("#account-error").classList.toggle("hidden", !message);
-    };
-    const guard = (action) => (event) => {
-      event.preventDefault();
-      showError();
-      try {
-        action(event);
-      } catch (error) {
-        showError(error.message);
-      }
-    };
-    const showTab = (tab) => {
-      showError();
-      for (const name of ["register", "login"]) {
-        $(`#account-${name}`).classList.toggle("hidden", name !== tab);
-        $(`#tab-${name}`).setAttribute("aria-pressed", String(name === tab));
-      }
-    };
-    const hideKey = () => {
-      $("#login-key-box").classList.add("hidden");
-      $("#login-key").textContent = "";
-    };
-    const showKey = () => {
-      $("#login-key").textContent = getLoginKey();
-      $("#login-key-box").classList.remove("hidden");
-    };
-    const copy = async (text, button) => {
-      try {
-        await navigator.clipboard.writeText(text);
-        const label = button.dataset.label ??= button.textContent;
-        button.textContent = "Kopiert";
-        setTimeout(() => {
-          button.textContent = label;
-        }, 1500);
-      } catch {
-        showError("Kopieren nicht möglich. Bitte schreibe den Text ab.");
-      }
-    };
-    $("#tab-register").addEventListener("click", () => showTab("register"));
-    $("#tab-login").addEventListener("click", () => showTab("login"));
-    $("#account-register").addEventListener("submit", guard(() => {
-      register($("#register-name").value);
-      showKey();
-    }));
-    $("#account-login").addEventListener("submit", guard((event) => {
-      login({
-        playerId: $("#login-id").value,
-        loginKey: $("#login-secret").value,
-        name: $("#login-name").value
-      });
-      event.target.reset();
-    }));
-    $("#account-rename").addEventListener("submit", guard(() => {
-      rename($("#profile-name").value);
-      const button = $("#account-rename button");
-      button.textContent = "Gespeichert";
-      setTimeout(() => {
-        button.textContent = "Speichern";
-      }, 1500);
-    }));
-    $("#copy-player-id").addEventListener("click", (event) => copy($("#player-id").textContent, event.currentTarget));
-    $("#copy-login-key").addEventListener("click", (event) => copy(getLoginKey(), event.currentTarget));
-    $("#show-login-key").addEventListener("click", showKey);
-    $("#login-key-saved").addEventListener("click", () => {
-      markKeySaved();
-      hideKey();
-    });
-    $("#logout").addEventListener("click", () => $("#logout-confirm").classList.remove("hidden"));
-    $("#logout-cancel").addEventListener("click", () => $("#logout-confirm").classList.add("hidden"));
-    $("#logout-now").addEventListener("click", () => {
-      logout();
-      showTab("login");
-    });
-    showTab("register");
-    onProfileChange((profile) => {
-      $("#account-guest").classList.toggle("hidden", Boolean(profile));
-      $("#account-profile").classList.toggle("hidden", !profile);
-      if (profile?.playerId !== currentId) {
-        hideKey();
-        $("#logout-confirm").classList.add("hidden");
-        currentId = profile?.playerId;
-      }
-      $("#player-id").textContent = profile?.playerId ?? "";
-      $("#profile-name").value = profile?.name ?? "";
-      $("#key-warning").classList.toggle("hidden", !profile || profile.keySaved);
-      if (profile) onName?.(profile.name);
     });
   }
 
@@ -4360,22 +3318,18 @@ ${url}` : text });
   // spiel/app.js
   var CARD_ORDER = ["overlord", "sun", "spark", "guesser", "direction", "swap", "bomb", "blackhole", "fog", "kitten"];
   var CROWN = `<svg class="crown" viewBox="0 0 24 18" role="img" aria-label="Führt"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z"/></svg>`;
-  var STORAGE_KEY2 = "fraktionen-game-v1";
   var ONLINE_STORAGE_KEY = "fraktionen-online-session-v1";
-  var $2 = (selector) => document.querySelector(selector);
-  var setupScreen = $2("#setup-screen");
-  var gameScreen = $2("#game-screen");
-  var privacyOverlay = $2("#privacy-overlay");
-  var actionArea = $2("#action-area");
-  var toast = $2("#toast");
-  var game = loadGame();
+  var $ = (selector) => document.querySelector(selector);
+  var setupScreen = $("#setup-screen");
+  var gameScreen = $("#game-screen");
+  var actionArea = $("#action-area");
+  var toast = $("#toast");
+  var game = null;
   var toastTimer;
-  var awaitingPrivacy = false;
   var selectedSwapCard = null;
   var selectedSwapTrickIndex = null;
   var chosenBid = null;
   var shownTrick = /* @__PURE__ */ new Set();
-  var isOnline = false;
   var onlineRoom = null;
   var stopWatchingRoom = null;
   var stopWatchingOpenRooms = null;
@@ -4383,55 +3337,49 @@ ${url}` : text });
   var onlineBusy = false;
   var lobbyPlayerCount = 0;
   var wasOwner = null;
-  var hand = createHand($2("#hand-cards"), {
+  var hand = createHand($("#hand-cards"), {
     onRaise: () => renderStatus(),
-    onPlay: (cardId) => handlePlayCard(handIndex(), cardId),
+    onPlay: (cardId) => handlePlayCard(cardId),
     onPick: (cardId) => {
       selectedSwapCard = cardId;
       render();
     }
   });
-  $2("#open-scores").addEventListener("click", () => toggleScores());
-  $2("#score-backdrop").addEventListener("click", () => toggleScores(false));
+  $("#open-scores").addEventListener("click", () => toggleScores());
+  $("#score-backdrop").addEventListener("click", () => toggleScores(false));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") toggleScores(false);
   });
-  renderPlayerInputs(["Mira", "Jonas", "Alex"]);
-  $2("#add-player").addEventListener("click", addPlayerInput);
-  $2("#setup-form").addEventListener("submit", startNewGame);
-  $2("#new-game").addEventListener("click", confirmNewGame);
-  $2("#privacy-continue").addEventListener("click", dismissPrivacy);
-  $2("#open-online").addEventListener("click", () => {
-    const hidden = $2("#online-panel").classList.toggle("hidden");
-    if (hidden) hideOpenRooms();
-    else showOpenRooms();
-  });
-  $2("#create-room").addEventListener("click", () => startOnlineConnection("", { open: !codeOnly && $2("#room-open").checked }));
-  $2("#join-room-form").addEventListener("submit", (event) => {
+  $("#new-game").addEventListener("click", confirmLeave);
+  $("#create-room").addEventListener("click", () => startOnlineConnection("", { open: openRoomList && $("#room-open").checked }));
+  $("#join-room-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const code = $2("#room-code-input").value;
+    const code = $("#room-code-input").value;
     startOnlineConnection(code.length === 8 ? code : null);
   });
-  $2("#start-online-game").addEventListener("click", startOnlineGame);
-  $2("#leave-lobby").addEventListener("click", leaveOnlineRoom);
-  $2("#copy-invite").addEventListener("click", copyInvite);
-  $2("#room-code-input").addEventListener("input", (event) => {
+  $("#start-online-game").addEventListener("click", startOnlineGame);
+  $("#leave-lobby").addEventListener("click", leaveOnlineRoom);
+  $("#copy-invite").addEventListener("click", copyInviteCode);
+  $("#share-invite").addEventListener("click", sendInvite);
+  $("#online-name").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !event.target.value.trim()) return;
+    if ($("#room-code-input").value) $("#join-room-form").requestSubmit();
+    else $("#create-room").focus();
+  });
+  $("#room-code-input").addEventListener("input", (event) => {
     event.target.value = cleanRoomCode(event.target.value);
   });
-  $2("#room-code-input").addEventListener("paste", (event) => {
+  $("#room-code-input").addEventListener("paste", (event) => {
     event.preventDefault();
     event.target.value = findRoomCode(event.clipboardData.getData("text"));
   });
-  if (codeOnly) document.querySelectorAll(".with-open-rooms").forEach((element) => element.classList.add("hidden"));
-  initAccount({ onName: (name) => {
-    $2("#online-name").value = name;
-  } });
-  if (isNativeApp()) $2("#copy-invite small").textContent = "TIPPEN ZUM TEILEN";
-  if (game) showGame();
-  var inviteCodeFromUrl = codeOnly ? "" : readInviteCode(location.href);
+  if (!openRoomList) document.querySelectorAll(".with-open-rooms").forEach((element) => element.classList.add("hidden"));
+  var inviteCodeFromUrl = readInviteCode(location.href);
   if (inviteCodeFromUrl && inviteCodeFromUrl !== savedOnlineCode()) {
     openInvite(inviteCodeFromUrl);
   } else {
+    if (inviteCodeFromUrl) $("#room-code-input").value = inviteCodeFromUrl;
+    showOpenRooms();
     const restoring = restoreOnlineSession();
     onInviteLink(async (code) => {
       await Promise.race([restoring, new Promise((resolve) => setTimeout(resolve, 4e3))]);
@@ -4446,105 +3394,33 @@ ${url}` : text });
     }
   }
   function openInvite(code) {
-    if (isOnline) {
-      if (onlineRoom?.code === code) return;
+    if (onlineRoom) {
+      if (onlineRoom.code === code) return;
       if (!window.confirm("Du bist schon in einem anderen Spielraum. Möchtest du ihn verlassen und die Einladung öffnen?")) return;
       leaveOnlineRoom();
-    } else if (game) {
-      if (!window.confirm("Einladung zu einer Online-Partie öffnen? Deine laufende Partie bleibt gespeichert und erscheint beim nächsten Öffnen wieder.")) return;
     }
     gameScreen.classList.add("hidden");
     setupScreen.classList.remove("hidden");
-    dismissPrivacy();
-    $2("#online-panel").classList.remove("hidden");
-    $2("#room-code-input").value = code;
+    $("#room-code-input").value = code;
+    setInvited(true);
     showOpenRooms();
-    $2("#online-panel").scrollIntoView({ block: "center" });
+    $("#online-panel").scrollIntoView({ block: "center" });
+    $("#online-name").focus({ preventScroll: true });
   }
-  function renderPlayerInputs(names) {
-    const host = $2("#player-inputs");
-    host.replaceChildren();
-    names.forEach((name, index) => {
-      const row = document.createElement("label");
-      row.className = "player-input-row";
-      row.innerHTML = `<span class="player-number">${String(index + 1).padStart(2, "0")}</span>
-      <input name="player" maxlength="18" autocomplete="off" required aria-label="Name Person ${index + 1}">
-      <button class="remove-player" type="button" aria-label="Person ${index + 1} entfernen" ${names.length <= 3 ? "disabled" : ""}>×</button>`;
-      row.querySelector("input").value = name;
-      row.querySelector(".remove-player").addEventListener("click", () => {
-        if (host.children.length > 3) {
-          const values = [...host.querySelectorAll("input")].map((input) => input.value);
-          values.splice(index, 1);
-          renderPlayerInputs(values);
-        }
-      });
-      host.append(row);
-    });
-    $2("#player-count").textContent = String(names.length);
-    $2("#add-player").disabled = names.length >= 6;
-    $2("#add-player").classList.toggle("disabled", names.length >= 6);
-    $2("#player-count").parentElement.classList.toggle("at-limit", names.length === 6);
+  function setInvited(invited) {
+    $("#online-panel").classList.toggle("invited", invited);
+    $("#online-title").textContent = invited ? "Du bist eingeladen" : "Gemeinsam spielen";
+    $("#join-room-form button").className = invited ? "primary-button" : "secondary-button";
+    $("#create-room").className = `${invited ? "secondary-button" : "primary-button"} online-wide`;
   }
-  function addPlayerInput() {
-    const values = [...$2("#player-inputs").querySelectorAll("input")].map((input) => input.value);
-    if (values.length < 6) {
-      values.push("");
-      renderPlayerInputs(values);
-      $2("#player-inputs input:last-of-type").focus();
-    }
-  }
-  function startNewGame(event) {
-    event.preventDefault();
-    try {
-      const names = [...$2("#player-inputs").querySelectorAll("input")].map((input) => input.value.trim());
-      game = createGame(names);
-      saveGame();
-      showGame();
-    } catch (error) {
-      showToast(error.message);
-    }
-  }
-  function confirmNewGame() {
-    if (isOnline) {
-      if (window.confirm("Möchtest du die Partie verlassen? Dein Platz bleibt frei, und du kannst mit demselben Code und Namen zurückkehren.")) leaveOnlineRoom();
-      return;
-    }
-    if (window.confirm("Möchtest du wirklich ein neues Spiel starten? Der aktuelle Spielstand geht verloren.")) {
-      localStorage.removeItem(STORAGE_KEY2);
-      game = null;
-      selectedSwapCard = null;
-      gameScreen.classList.add("hidden");
-      setupScreen.classList.remove("hidden");
-      privacyOverlay.classList.add("hidden");
-      renderPlayerInputs(["", "", ""]);
-    }
-  }
-  function loadGame() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY2);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      localStorage.removeItem(STORAGE_KEY2);
-      return null;
-    }
-  }
-  function saveGame() {
-    if (isOnline) return;
-    localStorage.setItem(STORAGE_KEY2, JSON.stringify(game));
-  }
-  function showGame() {
-    setupScreen.classList.add("hidden");
-    gameScreen.classList.remove("hidden");
-    render();
-    if (isOnline) return;
-    const activePlayer = game.phase === "bidding" ? game.players[game.bidIndex] : game.phase === "swap" ? game.players[game.activeSwap.playerIndex] : game.phase === "playing" || game.phase === "adjustBid" ? game.players[activePlayerIndex()] : null;
-    if (activePlayer) showPrivacy(activePlayer.name);
+  function confirmLeave() {
+    if (window.confirm("Möchtest du die Partie verlassen? Dein Platz bleibt frei, und du kannst mit demselben Code und Namen zurückkehren.")) leaveOnlineRoom();
   }
   function render() {
     if (!game) return;
     gameScreen.dataset.phase = game.phase;
     if (game.phase !== "bidding" || !isOwnTurn()) chosenBid = null;
-    $2("#round-indicator").textContent = `Runde ${game.round}/10`;
+    $("#round-indicator").textContent = `Runde ${game.round}/10`;
     renderScores();
     renderTrump();
     renderAvatars();
@@ -4553,11 +3429,10 @@ ${url}` : text });
     renderHand();
     renderAction();
     renderStatus();
-    saveGame();
   }
   async function showOpenRooms() {
     hideOpenRooms();
-    if (codeOnly) return;
+    if (!openRoomList) return;
     const request = openRoomsRequest;
     renderOpenRooms([], { searching: true });
     try {
@@ -4577,7 +3452,7 @@ ${url}` : text });
     stopWatchingOpenRooms = null;
   }
   function renderOpenRooms(rooms, { searching = false } = {}) {
-    const host = $2("#open-rooms");
+    const host = $("#open-rooms");
     host.replaceChildren();
     if (!rooms?.length) {
       const hint = document.createElement("p");
@@ -4602,25 +3477,24 @@ ${url}` : text });
     });
   }
   async function startOnlineConnection(code, { savedName = null, open = false } = {}) {
-    const name = savedName ?? $2("#online-name").value.trim();
+    const name = savedName ?? $("#online-name").value.trim();
     if (!name) {
       showOnlineError("Gib zuerst deinen Namen ein.");
-      $2("#online-name").focus();
+      $("#online-name").focus();
       return;
     }
     if (code === null) {
       showOnlineError("Der Zugangscode hat 8 Zeichen. Die Ziffern 0 und 1 und die Buchstaben I und O kommen darin nicht vor.");
-      $2("#room-code-input").focus();
+      $("#room-code-input").focus();
       return;
     }
     setOnlineBusy(true);
     showOnlineError("");
-    $2("#online-status").textContent = code ? `Verbinde mit Raum ${code} …` : "Raum wird erstellt …";
+    $("#online-status").textContent = code ? `Verbinde mit Raum ${code} …` : "Raum wird erstellt …";
     try {
-      const module2 = await Promise.resolve().then(() => (init_online_client(), online_client_exports));
-      onlineRoom = await module2.connectToRoom({ name, code: code.trim().toUpperCase(), resume: savedName !== null, open });
+      const module = await Promise.resolve().then(() => (init_online_client(), online_client_exports));
+      onlineRoom = await module.connectToRoom({ name, code: code.trim().toUpperCase(), resume: savedName !== null, open });
       hideOpenRooms();
-      isOnline = true;
       const session = JSON.stringify({ code: onlineRoom.code, name });
       sessionStorage.setItem(ONLINE_STORAGE_KEY, session);
       localStorage.setItem(ONLINE_STORAGE_KEY, session);
@@ -4633,20 +3507,20 @@ ${url}` : text });
           showToast(friendlyOnlineError(error));
         }
       });
-      if (!codeOnly) {
-        const newUrl = new URL(location.href);
-        newUrl.searchParams.set("room", onlineRoom.code);
-        history.replaceState(null, "", newUrl);
-      }
+      const newUrl = new URL(location.href);
+      newUrl.searchParams.set("room", onlineRoom.code);
+      history.replaceState(null, "", newUrl);
     } catch (error) {
-      if (error.seatInUse && savedName !== null) return;
-      $2("#online-panel").classList.remove("hidden");
+      if (error.seatInUse && savedName !== null) {
+        $("#online-name").value = "";
+        return;
+      }
       if (!stopWatchingOpenRooms) showOpenRooms();
       showOnlineError(friendlyOnlineError(error));
-      $2("#online-error").scrollIntoView({ block: "center" });
+      $("#online-error").scrollIntoView({ block: "center" });
     } finally {
       setOnlineBusy(false);
-      $2("#online-status").textContent = "";
+      $("#online-status").textContent = "";
     }
   }
   async function restoreOnlineSession() {
@@ -4654,7 +3528,7 @@ ${url}` : text });
       const saved = JSON.parse(sessionStorage.getItem(ONLINE_STORAGE_KEY) || localStorage.getItem(ONLINE_STORAGE_KEY) || "null");
       if (!saved?.code || !saved?.name) return;
       if (inviteCodeFromUrl && inviteCodeFromUrl.toUpperCase() !== saved.code) return;
-      $2("#online-name").value = saved.name;
+      $("#online-name").value = saved.name;
       await startOnlineConnection(saved.code, { savedName: saved.name });
     } catch {
       localStorage.removeItem(ONLINE_STORAGE_KEY);
@@ -4663,8 +3537,8 @@ ${url}` : text });
   function enterOnlineLobby() {
     setupScreen.classList.remove("hidden");
     setupScreen.classList.add("online-mode");
-    $2("#online-lobby").classList.remove("hidden");
-    $2("#invite-code").textContent = onlineRoom.code;
+    $("#online-lobby").classList.remove("hidden");
+    $("#invite-code").textContent = onlineRoom.code;
     renderLobbyPlayers([]);
   }
   function updateOnlineView(view) {
@@ -4673,18 +3547,17 @@ ${url}` : text });
     if (view.status === "waiting") {
       setupScreen.classList.remove("hidden");
       gameScreen.classList.add("hidden");
-      $2("#online-lobby").classList.remove("hidden");
-      $2("#invite-code").textContent = view.code;
+      $("#online-lobby").classList.remove("hidden");
+      $("#invite-code").textContent = view.code;
       lobbyPlayerCount = view.players.length;
       renderLobbyPlayers(view.players, view.owner);
-      $2("#room-visibility").textContent = view.open ? "Offener Raum: steht in der Raumliste." : "Privater Raum: nur mit Code erreichbar.";
+      $("#room-visibility").textContent = view.open ? "Offener Raum: steht in der Raumliste." : "Privater Raum: nur mit Code erreichbar.";
       const isOwner = onlineRoom?.owner;
-      $2("#start-online-game").classList.toggle("hidden", !isOwner);
-      $2("#start-online-game").disabled = !isOwner || view.players.length < 3;
-      $2("#lobby-message").textContent = view.players.length < 3 ? `Noch ${3 - view.players.length} ${3 - view.players.length === 1 ? "Person" : "Personen"} bis zum Spielstart.` : isOwner ? "Alle bereit? Du kannst das Spiel starten." : "Warte, bis die leitende Person das Spiel startet.";
+      $("#start-online-game").classList.toggle("hidden", !isOwner);
+      $("#start-online-game").disabled = !isOwner || view.players.length < 3;
+      $("#lobby-message").textContent = view.players.length < 3 ? `Noch ${3 - view.players.length} ${3 - view.players.length === 1 ? "Person" : "Personen"} bis zum Spielstart.` : isOwner ? "Alle bereit? Du kannst das Spiel starten." : "Warte, bis die leitende Person das Spiel startet.";
       return;
     }
-    isOnline = true;
     if (view.game.phase !== "swap" || view.game.activeSwap?.playerIndex !== game?.activeSwap?.playerIndex) {
       selectedSwapCard = null;
       selectedSwapTrickIndex = null;
@@ -4695,12 +3568,12 @@ ${url}` : text });
     render();
   }
   function renderLobbyPlayers(players, canRemove = false) {
-    const host = $2("#lobby-players");
+    const host = $("#lobby-players");
     host.replaceChildren();
     players.forEach((player, index) => {
       const row = document.createElement("div");
       row.className = "lobby-player";
-      row.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><b>${escapeHtml(player.name)}</b>${player.playerId ? `<small class="lobby-player-id">${escapeHtml(player.playerId)}</small>` : ""}${player.owner ? "<small>LEITET</small>" : player.connected ? "" : "<small>GETRENNT</small>"}`;
+      row.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><b>${escapeHtml(player.name)}</b>${player.owner ? "<small>LEITET</small>" : player.connected ? "" : "<small>GETRENNT</small>"}`;
       if (canRemove && !player.owner && !player.connected) {
         const button = makeButton("Entfernen", "text-button", () => {
           onlineRoom?.act("remove", { name: player.name }).catch((error) => showToast(friendlyOnlineError(error)));
@@ -4730,7 +3603,6 @@ ${url}` : text });
     onlineRoom = null;
     lobbyPlayerCount = 0;
     wasOwner = null;
-    isOnline = false;
     game = null;
     selectedSwapCard = null;
     selectedSwapTrickIndex = null;
@@ -4742,18 +3614,25 @@ ${url}` : text });
     gameScreen.classList.add("hidden");
     setupScreen.classList.remove("hidden");
     setupScreen.classList.remove("online-mode");
-    $2("#online-lobby").classList.add("hidden");
-    $2("#online-panel").classList.remove("hidden");
-    $2("#open-rooms").replaceChildren();
+    $("#online-lobby").classList.add("hidden");
+    setInvited(false);
+    $("#open-rooms").replaceChildren();
     showOpenRooms();
     showOnlineError("");
   }
-  async function copyInvite() {
+  async function copyInviteCode() {
     if (!onlineRoom) return;
     try {
-      const result = await shareInvite(onlineRoom.code);
-      if (result === "copied") $2("#copy-invite small").textContent = "CODE & LINK KOPIERT";
-      if (result === "copied-code") $2("#copy-invite small").textContent = "CODE KOPIERT";
+      await copyCode(onlineRoom.code);
+      showToast("Zugangscode kopiert.");
+    } catch {
+      showToast("Kopieren nicht möglich. Gib den angezeigten Zugangscode weiter.");
+    }
+  }
+  async function sendInvite() {
+    if (!onlineRoom) return;
+    try {
+      if (await shareInvite(onlineRoom.code) === "copied") showToast("Link kopiert. Füge ihn jetzt in eine Nachricht ein.");
     } catch {
       showToast("Teilen nicht möglich. Gib den angezeigten Zugangscode weiter.");
     }
@@ -4763,12 +3642,12 @@ ${url}` : text });
     document.querySelectorAll("#open-rooms button").forEach((button) => {
       button.disabled = busy;
     });
-    $2("#create-room").disabled = busy;
-    $2("#start-online-game").disabled = busy || lobbyPlayerCount < 3;
-    $2("#join-room-form button").disabled = busy;
+    $("#create-room").disabled = busy;
+    $("#start-online-game").disabled = busy || lobbyPlayerCount < 3;
+    $("#join-room-form button").disabled = busy;
   }
   function showOnlineError(message) {
-    const element = $2("#online-error");
+    const element = $("#online-error");
     element.textContent = message;
     element.classList.toggle("hidden", !message);
   }
@@ -4776,7 +3655,7 @@ ${url}` : text });
     return String(error?.message ?? error);
   }
   function renderScores() {
-    const list = $2("#score-list");
+    const list = $("#score-list");
     list.replaceChildren();
     game.players.map((player, index) => ({ player, index })).sort((a, b) => b.player.score - a.player.score).forEach(({ player, index }, rank) => {
       const row = document.createElement("div");
@@ -4794,7 +3673,7 @@ ${url}` : text });
       list.append(row);
     });
     const latest = game.history[game.history.length - 1];
-    const history2 = $2("#round-history");
+    const history2 = $("#round-history");
     history2.replaceChildren();
     if (latest) {
       const heading = document.createElement("div");
@@ -4811,7 +3690,7 @@ ${url}` : text });
   }
   function renderTrump() {
     const faction = FACTIONS.find((entry) => entry.id === game.trump);
-    const trump = $2("#trump-display");
+    const trump = $("#trump-display");
     trump.className = `trump-display ${faction.color}`;
     trump.textContent = faction.symbol;
     trump.title = `Trumpf: ${faction.name}`;
@@ -4841,7 +3720,7 @@ ${url}` : text });
     return player.tricks === player.bid ? "exact" : player.tricks > player.bid ? "over" : "";
   }
   function renderAvatars() {
-    const host = $2("#avatars");
+    const host = $("#avatars");
     host.replaceChildren();
     const own = handIndex();
     const count = game.players.length - 1;
@@ -4868,11 +3747,11 @@ ${url}` : text });
     const index = handIndex();
     const player = game.players[index];
     const active = highlightedIndex() === index;
-    const points = $2("#open-scores");
+    const points = $("#open-scores");
     points.className = `own-points player-${index}`;
     points.innerHTML = `${isLeading(player) ? CROWN : ""}<b>${player.score}</b><small>PKT</small>`;
     points.setAttribute("aria-label", `${player.score} Punkte, Punktestand öffnen`);
-    const tricks = $2("#own-tricks");
+    const tricks = $("#own-tricks");
     tricks.className = `own-tricks ${trickState(player)}`;
     tricks.classList.toggle("active", active);
     tricks.textContent = trickText(player, index);
@@ -4881,17 +3760,17 @@ ${url}` : text });
   function renderStatus() {
     const own = isOwnTurn();
     const active = game.players[activePlayerIndex()]?.name ?? "";
-    const who = own && isOnline ? "Du bist" : `${active} ist`;
-    const line = $2("#status-line");
+    const who = own ? "Du bist" : `${active} ist`;
+    const line = $("#status-line");
     line.classList.toggle("own-turn", own && highlightedIndex() >= 0);
     line.textContent = {
-      bidding: own ? `${isOnline ? "W" : `${active}, w`}ie viele Stiche?` : `${active} sagt an`,
+      bidding: own ? "Wie viele Stiche?" : `${active} sagt an`,
       playing: `${who} dran`,
       adjustBid: own ? "Guesser! Ändere deine Ansage" : `${active} ändert die Ansage`,
       swap: !own ? `${active} tauscht` : selectedSwapTrickIndex === null ? "Welche Karte nimmst du?" : "Welche gibst du dafür?",
       trickResult: game.message
     }[game.phase] ?? "";
-    const info = $2("#card-info");
+    const info = $("#card-info");
     const card = game.players[handIndex()]?.hand.find((entry) => entry.id === hand.raised());
     const parts = [];
     if (card && card.kind !== "number") parts.push(`${card.name}: ${card.description}`);
@@ -4903,17 +3782,16 @@ ${url}` : text });
   }
   function toggleScores(open = !gameScreen.classList.contains("scores-open")) {
     gameScreen.classList.toggle("scores-open", open);
-    $2("#open-scores").setAttribute("aria-expanded", String(open));
+    $("#open-scores").setAttribute("aria-expanded", String(open));
   }
   function handIndex() {
-    if (isOnline) return onlineRoom.playerIndex;
-    return game.phase === "trickResult" ? game.turn : activePlayerIndex();
+    return onlineRoom.playerIndex;
   }
   function isOwnTurn() {
-    return !isOnline || onlineRoom.playerIndex === activePlayerIndex();
+    return onlineRoom.playerIndex === activePlayerIndex();
   }
   function renderTrick() {
-    const host = $2("#trick-cards");
+    const host = $("#trick-cards");
     host.replaceChildren();
     const before = shownTrick;
     shownTrick = new Set(game.trick.map(({ card }) => card.id));
@@ -4939,7 +3817,7 @@ ${url}` : text });
     return [...cards].sort((a, b) => place(a) - place(b));
   }
   function renderHand() {
-    const host = $2("#hand-cards");
+    const host = $("#hand-cards");
     host.replaceChildren();
     const index = handIndex();
     const player = game.players[index];
@@ -4977,20 +3855,14 @@ ${url}` : text });
     actionArea.replaceChildren();
     if (oldBid && !bidKey) flyAway(oldBid);
     const activeIndex = activePlayerIndex();
-    if (isOnline && ["bidding", "playing", "adjustBid", "swap", "trickResult"].includes(game.phase) && activeIndex !== onlineRoom.playerIndex) {
+    if (["bidding", "playing", "adjustBid", "swap", "trickResult"].includes(game.phase) && activeIndex !== onlineRoom.playerIndex) {
       return;
     }
     if (game.phase === "bidding") {
       renderBidAction();
     } else if (game.phase === "trickResult") {
       const button = makeButton("Weiter", "primary-button", () => {
-        if (isOnline) {
-          onlineRoom.act("continue").catch((error) => showToast(friendlyOnlineError(error)));
-        } else {
-          continueAfterTrick(game);
-          render();
-          showPrivacy(game.players[game.turn].name);
-        }
+        onlineRoom.act("continue").catch((error) => showToast(friendlyOnlineError(error)));
       });
       actionArea.append(button);
     } else if (game.phase === "adjustBid") {
@@ -4999,25 +3871,19 @@ ${url}` : text });
       renderSwapAction();
     } else if (game.phase === "roundEnd") {
       renderRoundSummary();
-      if (isOnline && !onlineRoom.owner) {
+      if (!onlineRoom.owner) {
         const waiting = document.createElement("p");
         waiting.className = "action-hint";
         waiting.textContent = "Warte, bis die leitende Person die nächste Runde startet.";
         actionArea.append(waiting);
       } else {
         actionArea.append(makeButton("Nächste Runde", "primary-button", () => {
-          if (isOnline) {
-            onlineRoom.act("next-round").catch((error) => showToast(friendlyOnlineError(error)));
-          } else {
-            game = continueAfterRound(game);
-            selectedSwapCard = null;
-            render();
-          }
+          onlineRoom.act("next-round").catch((error) => showToast(friendlyOnlineError(error)));
         }));
       }
     } else if (game.phase === "gameEnd") {
       renderGameSummary();
-      actionArea.append(makeButton("Neues Spiel", "primary-button", confirmNewGame));
+      actionArea.append(makeButton("Raum verlassen", "primary-button", leaveOnlineRoom));
     }
   }
   function renderBidAction() {
@@ -5032,22 +3898,10 @@ ${url}` : text });
     const button = makeButton(bidText(), "primary-button", async () => {
       const bid = chosenBid;
       if (bid === null) return;
-      if (isOnline) {
-        try {
-          await onlineRoom.act("bid", { bid });
-        } catch (error) {
-          showToast(friendlyOnlineError(error));
-        }
-        return;
-      }
-      submitBid(game, bid);
-      chosenBid = null;
-      render();
-      if (game.phase === "bidding") showPrivacy(game.players[game.bidIndex].name);
-      else if (game.phase === "playing") {
-        game.turn = game.starter;
-        render();
-        showPrivacy(game.players[game.turn].name);
+      try {
+        await onlineRoom.act("bid", { bid });
+      } catch (error) {
+        showToast(friendlyOnlineError(error));
       }
     });
     button.disabled = chosenBid === null;
@@ -5079,7 +3933,7 @@ ${url}` : text });
     ghost.inert = true;
     ghost.addEventListener("animationend", () => ghost.remove());
     setTimeout(() => ghost.remove(), 600);
-    $2(".arena").append(ghost);
+    $(".arena").append(ghost);
   }
   function renderAdjustAction() {
     const { playerIndex } = game.activeAdjust;
@@ -5090,17 +3944,11 @@ ${url}` : text });
     buttons.className = "adjust-choices";
     for (const bid of adjustedBidOptions(game)) {
       buttons.append(makeButton(`${bid < player.bid ? "↓" : "↑"} Auf ${bid}`, "primary-button", async () => {
-        if (isOnline) {
-          try {
-            await onlineRoom.act("adjust-bid", { bid });
-          } catch (error) {
-            showToast(friendlyOnlineError(error));
-          }
-          return;
+        try {
+          await onlineRoom.act("adjust-bid", { bid });
+        } catch (error) {
+          showToast(friendlyOnlineError(error));
         }
-        adjustBid(game, playerIndex, bid);
-        render();
-        if (game.phase === "swap") showPrivacy(game.players[game.activeSwap.playerIndex].name);
       }));
     }
     wrap.append(buttons);
@@ -5124,21 +3972,13 @@ ${url}` : text });
     actionArea.append(choices);
     if (selectedSwapTrickIndex !== null && selectedSwapCard) {
       const confirm = makeButton("Karte tauschen", "primary-button", async () => {
-        if (isOnline) {
-          try {
-            await onlineRoom.act("swap", { trickIndex: selectedSwapTrickIndex, handCardId: selectedSwapCard });
-            selectedSwapCard = null;
-            selectedSwapTrickIndex = null;
-          } catch (error) {
-            showToast(friendlyOnlineError(error));
-          }
-          return;
+        try {
+          await onlineRoom.act("swap", { trickIndex: selectedSwapTrickIndex, handCardId: selectedSwapCard });
+          selectedSwapCard = null;
+          selectedSwapTrickIndex = null;
+        } catch (error) {
+          showToast(friendlyOnlineError(error));
         }
-        swapCards(game, player.id, selectedSwapTrickIndex, selectedSwapCard);
-        selectedSwapCard = null;
-        selectedSwapTrickIndex = null;
-        render();
-        if (game.phase === "swap") showPrivacy(game.players[game.activeSwap.playerIndex].name);
       });
       actionArea.append(confirm);
     }
@@ -5165,17 +4005,11 @@ ${url}` : text });
     summary.innerHTML = `<p class="eyebrow">Nach zehn Runden</p><h2>${winners.length > 1 ? "Geteilter Sieg" : "Der Sieg geht an"}</h2><strong>${winners.map((player) => escapeHtml(player.name)).join(" &amp; ")}</strong><span>${sorted[0].score} Punkte</span>`;
     actionArea.append(summary);
   }
-  async function handlePlayCard(playerIndex, cardId) {
+  async function handlePlayCard(cardId) {
     try {
-      if (isOnline) {
-        await onlineRoom.act("play", { cardId });
-        return;
-      }
-      playCard(game, playerIndex, cardId);
-      render();
-      if (["adjustBid", "swap", "playing"].includes(game.phase)) showPrivacy(game.players[activePlayerIndex()].name);
+      await onlineRoom.act("play", { cardId });
     } catch (error) {
-      showToast(error.message);
+      showToast(friendlyOnlineError(error));
     }
   }
   function makeButton(text, className, onClick) {
@@ -5186,25 +4020,12 @@ ${url}` : text });
     button.addEventListener("click", onClick);
     return button;
   }
-  function showPrivacy(name) {
-    if (isOnline) return;
-    awaitingPrivacy = true;
-    $2("#privacy-title").textContent = `Weitergeben an ${name}`;
-    $2("#privacy-copy").textContent = "Bitte gib das Gerät weiter, ohne die Karten oder Ansage der vorherigen Person zu zeigen.";
-    privacyOverlay.classList.remove("hidden");
-    $2("#privacy-continue").focus();
-  }
   function activePlayerIndex() {
     if (game.phase === "bidding") return game.bidIndex;
     if (game.phase === "swap") return game.activeSwap?.playerIndex;
     if (game.phase === "adjustBid") return game.activeAdjust?.playerIndex;
     if (game.phase === "trickResult") return game.nextLeader;
     return game.turn;
-  }
-  function dismissPrivacy() {
-    if (!awaitingPrivacy) return;
-    awaitingPrivacy = false;
-    privacyOverlay.classList.add("hidden");
   }
   function showToast(message) {
     toast.textContent = message;
