@@ -737,8 +737,20 @@ body,
   height: 46px;
   flex: none;
   align-items: center;
-  justify-content: space-between;
   padding: 0 8px 0 14px;
+}
+
+.guide-button {
+  min-height: 36px;
+  margin: 0 4px 0 auto;
+  padding: 0 14px;
+  color: #d9e8e0;
+  border: 1px solid rgba(167, 228, 196, 0.3);
+  border-radius: 18px;
+  background: rgba(167, 228, 196, 0.08);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .round-indicator {
@@ -962,79 +974,52 @@ body,
   font-size: calc(var(--w) * 0.36);
 }
 
-.card[class*="special-"] .card-symbol {
+.card.special .card-symbol {
   font-size: calc(var(--w) * 0.62);
 }
 
-.card.special-guesser .card-symbol {
-  font-family: "Space Grotesk", sans-serif;
+.card.valued .card-value {
   font-size: calc(var(--w) * 0.46);
-  font-weight: 700;
+}
+
+.card.valued .card-symbol {
+  font-size: calc(var(--w) * 0.38);
+}
+
+/* Zeichen der gewählten Farbe neben dem der Sonderkarte */
+.card.valued .card-symbol i {
+  margin-left: 0.08em;
+  font-style: normal;
 }
 
 .table-card {
   cursor: default;
 }
 
-.table-card:not([class*="special-"]) {
+.table-card:not(.special) {
   align-items: flex-start;
   padding-left: calc(var(--w) * 0.1);
 }
 
-.special-sun,
-.special-fog,
-.special-blackhole,
-.special-direction,
-.special-swap,
-.special-spark,
-.special-bomb,
-.special-guesser,
-.special-overlord,
-.special-kitten {
-  --suit: var(--gold);
-}
-
-.special-sun {
-  --suit: #f4cf77;
-}
-
-.special-fog {
-  --suit: #b6c8d7;
-}
-
-.special-blackhole {
-  --suit: #cc9bdf;
-}
-
-.special-direction {
-  --suit: #ed9e81;
-}
-
-.special-swap {
-  --suit: #9fe0c6;
-}
-
-.special-spark {
-  --suit: #f3c878;
-}
-
-.special-bomb {
-  --suit: #f0685c;
-}
-
-.special-guesser {
-  --suit: #8fb8ff;
-}
-
 .special-overlord {
-  --suit: #c58bff;
+  --suit: #f4cf77;
 }
 
 .special-kitten {
   --suit: #ffb3d1;
 }
 
-/* Auswahl in der Mitte: Ansage, Tausch, Wertung */
+.special-blackhole {
+  --suit: #cc9bdf;
+}
+
+.special-sphere,
+.special-reverse,
+.special-wormhole {
+  --suit: #dfe8ec;
+}
+
+/* Auswahl in der Mitte: Ansage, Farbe, Wertung */
 .action-area {
   position: absolute;
   z-index: 4;
@@ -1053,16 +1038,20 @@ body,
 }
 
 .action-area:empty,
+[data-phase="playing"] .action-area,
+[data-phase="pass"] .action-area,
 [data-phase="adjustBid"] .action-area,
 [data-phase="trickResult"] .action-area {
   pointer-events: none;
 }
 
 /* Knöpfe am unteren Tischrand, der Stich rückt dafür nach oben. */
-.arena:has(.action-area > .primary-button, .adjust-choices):not(:has(.swap-choices)) .trick-cards {
+.arena:has(.action-area > .primary-button, .adjust-choices, .faction-choices) .trick-cards {
   margin-bottom: 44px;
 }
 
+[data-phase="playing"] .action-area,
+[data-phase="pass"] .action-area,
 [data-phase="adjustBid"] .action-area,
 [data-phase="trickResult"] .action-area {
   justify-content: flex-end;
@@ -1095,7 +1084,6 @@ body,
   line-height: 1;
 }
 
-.arena:has(.swap-choices) .trick-cards,
 [data-phase="roundEnd"] .table-surface,
 [data-phase="gameEnd"] .table-surface,
 [data-phase="roundEnd"] .hand-cards,
@@ -1158,22 +1146,27 @@ body,
   }
 }
 
-.swap-choices {
-  display: flex;
-  max-width: 100%;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.swap-option {
-  --w: clamp(46px, calc(var(--a) * 0.86), 70px);
-  cursor: pointer;
-}
-
-.hand-card.chosen,
-.swap-option.chosen {
+.hand-card.chosen {
   box-shadow: 0 0 0 4px var(--mint);
+}
+
+.faction-choices {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.faction-choice {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  color: var(--suit, #c3ced4);
+  border: 2px solid var(--suit, rgba(215, 229, 236, 0.3));
+  border-radius: 50%;
+  background: #213343;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
 }
 
 .adjust-choices {
@@ -1473,6 +1466,111 @@ body,
   line-height: 1.6;
 }
 
+/* Kartenübersicht */
+.setup-guide {
+  margin-top: 20px;
+}
+
+.card-guide {
+  width: min(100% - 24px, 560px);
+  max-width: none;
+  max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.card-guide::backdrop {
+  background: rgba(8, 15, 23, 0.78);
+}
+
+.guide-inner {
+  padding: 0 18px 20px;
+}
+
+.guide-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -18px;
+  padding: 10px 10px 8px 18px;
+  background: var(--panel);
+}
+
+.card-guide h2 {
+  margin: 22px 0 6px;
+  font-size: 18px;
+}
+
+.card-guide .guide-header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.card-guide p {
+  margin: 0;
+  color: #bbc7c8;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.guide-list {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.guide-card {
+  --w: 54px;
+}
+
+.guide-list h3 {
+  margin: 0 0 3px;
+  font-size: 16px;
+}
+
+.guide-list small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.guide-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.guide-rules {
+  display: grid;
+  gap: 7px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: #bbc7c8;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.guide-rules b {
+  color: var(--ink);
+}
+
 /* Handy im Querformat: Figuren und Tisch rücken zusammen */
 @media (max-height: 480px) {
   .topbar {
@@ -1483,7 +1581,8 @@ body,
     pointer-events: none;
   }
 
-  .leave-button {
+  .leave-button,
+  .guide-button {
     pointer-events: auto;
   }
 
@@ -1593,10 +1692,13 @@ body,
           <p id="lobby-message" class="lobby-message">Warte auf Mitspielende …</p>
           <div id="lobby-players" class="lobby-players"></div>
           <button id="start-online-game" class="primary-button online-wide" type="button">Spiel starten</button>
+          <button class="text-button open-guide" type="button">Alle Karten und Regeln</button>
           <p class="fine-print">Mindestens 3 und höchstens 6 Personen</p>
         </section>
 
-        <div class="faction-preview" aria-label="Die vier Fraktionen">
+        <button class="secondary-button open-guide setup-guide" type="button">Alle Karten und Regeln</button>
+
+        <div class="faction-preview" aria-label="Die vier Farben">
           <span class="faction-chip flame"><span>▲</span> Glut</span>
           <span class="faction-chip tide"><span>◆</span> Flut</span>
           <span class="faction-chip grove"><span>✿</span> Hain</span>
@@ -1607,6 +1709,7 @@ body,
       <section id="game-screen" class="game-screen hidden">
         <header class="topbar">
           <span id="round-indicator" class="round-indicator"></span>
+          <button class="guide-button open-guide" type="button">Karten</button>
           <button id="new-game" class="leave-button" type="button" aria-label="Spiel verlassen">×</button>
         </header>
 
@@ -1635,6 +1738,16 @@ body,
           <p class="rules-note">Exakt: <b>8 + 2 × Ansage</b><br />Daneben: <b>−3 × Abweichung</b></p>
         </aside>
       </section>
+
+      <dialog id="card-guide" class="card-guide" aria-labelledby="guide-title">
+        <div class="guide-inner">
+          <header class="guide-header">
+            <h2 id="guide-title">Alle Karten</h2>
+            <button id="close-guide" class="leave-button" type="button" aria-label="Übersicht schließen">×</button>
+          </header>
+          <div id="card-guide-content"></div>
+        </div>
+      </dialog>
 
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </main>
@@ -1681,6 +1794,9 @@ body,
       } else {
         if (card.faction !== null || !Object.hasOwn(EFFECT_REGISTRY, card.kind)) {
           throw new Error(`Ungültige Sonderkarte "${card.id}": Sonderkarten müssen fraktionslos sein und einen registrierten Effekt haben.`);
+        }
+        if (card.choosesFaction && (Number.isInteger(card.value) || !(card.value > 1 && card.value < 12))) {
+          throw new Error(`Ungültige Sonderkarte "${card.id}": Der Wert muss zwischen zwei Zahlenkarten liegen.`);
         }
       }
     }
@@ -1742,8 +1858,12 @@ body,
       trick: [],
       turn: state.starter,
       nextLeader: state.starter,
-      pendingSwaps: [],
-      activeSwap: null,
+      rules: RULES_VERSION,
+      direction: 1,
+      // 1 = im Uhrzeigersinn, -1 nach einer Reverse-Karte. Gilt nur für diese Runde.
+      pendingPass: false,
+      passCards: null,
+      received: null,
       activeAdjust: null,
       message: ""
     };
@@ -1770,113 +1890,106 @@ body,
     const place = (index) => (index - state.starter + count) % count;
     return state.phase !== "bidding" || place(playerIndex) < place(state.bidIndex);
   }
-  function playableCardIds(state, playerIndex = state.turn) {
-    const hand2 = state.players[playerIndex].hand;
-    if (state.trick.length === 0) return hand2.map((card) => card.id);
-    const lead = state.trick[0].card;
-    if (lead.kind !== "number") return hand2.map((card) => card.id);
-    const matching = hand2.filter((card) => card.faction === lead.faction);
-    if (!matching.length) return hand2.map((card) => card.id);
-    return hand2.filter((card) => card.faction === lead.faction || !card.faction).map((card) => card.id);
+  function leadFaction(trick) {
+    return trick.find(({ card }) => card.faction)?.card.faction ?? null;
   }
-  function playCard(state, playerIndex, cardId) {
+  function playableCardIds(state, playerIndex = state.turn) {
+    const { hand: hand2 } = state.players[playerIndex];
+    const lead = leadFaction(state.trick);
+    const mustFollow = lead && hand2.some((card) => card.faction === lead);
+    return hand2.filter((card) => !mustFollow || card.faction === lead || !card.faction).map((card) => card.id);
+  }
+  function asPlayed(card, faction) {
+    if (!card?.choosesFaction) return card;
+    if (!FACTIONS.some((entry) => entry.id === faction)) throw new Error(`Wähle eine Farbe für die Karte ${card.name}.`);
+    return { ...card, faction };
+  }
+  function playCard(state, playerIndex, cardId, faction = null) {
     if (state.phase !== "playing") throw new Error("Es kann gerade keine Karte ausgespielt werden.");
     if (playerIndex !== state.turn) throw new Error("Diese Person ist gerade nicht am Zug.");
-    if (!playableCardIds(state, playerIndex).includes(cardId)) {
-      const lead = state.trick[0]?.card;
-      throw new Error(`Du musst ${lead?.faction ? `eine Karte der Fraktion ${factionName(lead.faction)}` : "eine beliebige Karte"} spielen.`);
-    }
     const player = state.players[playerIndex];
-    const cardIndex = player.hand.findIndex((card2) => card2.id === cardId);
-    const [card] = player.hand.splice(cardIndex, 1);
-    state.trick.push({ card, playerIndex });
+    const card = player.hand.find((entry) => entry.id === cardId);
+    if (!card) throw new Error("Diese Karte hast du nicht auf der Hand.");
+    if (!playableCardIds(state, playerIndex).includes(cardId)) {
+      throw new Error(`Du musst ${factionName(leadFaction(state.trick))} bedienen.`);
+    }
+    state.trick.push({ card: asPlayed(card, faction), playerIndex });
+    player.hand = player.hand.filter((entry) => entry !== card);
     if (state.trick.length < state.players.length) {
-      state.turn = (playerIndex + 1) % state.players.length;
+      state.turn = nextPlayer(state, playerIndex);
       return state;
     }
     resolveTrick(state);
     return state;
   }
+  function nextPlayer(state, playerIndex) {
+    const count = state.players.length;
+    return (playerIndex + state.direction + count) % count;
+  }
   function resolveTrick(state) {
-    state.pendingSwaps = [];
-    state.activeAdjust = null;
-    const blackhole = state.trick.find((play) => play.card.kind === "blackhole");
-    if (blackhole) {
-      state.lastWinner = null;
-      state.nextLeader = blackhole.playerIndex;
-      state.message = `Schwarzes Loch! ${state.players[blackhole.playerIndex].name} beginnt den nächsten Stich.`;
-      settleTrick(state);
-      return;
-    }
     const winner = findWinner(state.trick, state.trump);
     const winnerName = state.players[winner.playerIndex].name;
-    if (state.trick.some((play) => play.card.kind === "bomb")) {
+    const count = (kind) => state.trick.filter(({ card }) => card.kind === kind).length;
+    state.nextLeader = winner.playerIndex;
+    if (count("blackhole")) {
       state.lastWinner = null;
-      state.nextLeader = winner.playerIndex;
-      state.message = `Bombe! Niemand bekommt den Stich. ${winnerName} hätte gewonnen und beginnt den nächsten.`;
+      state.message = `Schwarzes Loch! Niemand bekommt den Stich. ${winnerName} beginnt den nächsten.`;
       settleTrick(state);
       return;
     }
-    const directionChange = state.trick.some((play) => play.card.kind === "direction");
     state.lastWinner = winner.playerIndex;
-    state.nextLeader = directionChange ? state.trick[state.trick.length - 1].playerIndex : winner.playerIndex;
-    state.message = `${winnerName} gewinnt den Stich.`;
     state.players[winner.playerIndex].tricks += 1;
-    if (state.trick.some((play) => play.card.kind === "guesser")) {
-      state.activeAdjust = { playerIndex: winner.playerIndex };
+    state.message = `${winnerName} gewinnt den Stich.`;
+    if (count("reverse") % 2) {
+      state.direction *= -1;
+      state.message += " Die Reihenfolge ist jetzt umgekehrt.";
     }
-    state.pendingSwaps = state.trick.filter((play) => play.card.kind === "swap").map((play) => play.playerIndex);
+    if (count("sphere")) state.activeAdjust = { playerIndex: winner.playerIndex };
+    state.pendingPass = count("wormhole") > 0;
     settleTrick(state);
   }
   function findWinner(trick, trump) {
-    const lead = trick[0].card;
-    const plays = trick.filter(({ card }) => card.kind !== "bomb");
-    const strength = ({ card }) => {
-      if (card.kind === "spark") return 13;
-      return card.kind === "guesser" ? GUESSER_VALUE : card.value;
-    };
-    const strongest = (candidates) => candidates.reduce((best, play) => strength(play) > strength(best) ? play : best);
-    const overlord = plays.find(({ card }) => card.kind === "overlord");
-    if (overlord) return plays.find(({ card }) => card.kind === "kitten") ?? overlord;
-    const sun = plays.find(({ card }) => card.kind === "sun");
-    if (sun) return sun;
-    const trumpPlays = plays.filter(({ card }) => card.kind === "spark" || card.kind === "number" && card.faction === trump || card.kind === "guesser" && lead.faction === trump);
-    if (trumpPlays.length) return strongest(trumpPlays);
-    const valued = plays.filter(({ card }) => card.kind === "guesser" || card.kind === "number" && (lead.kind !== "number" || card.faction === lead.faction));
-    if (valued.length) return strongest(valued);
-    return plays.find(({ card }) => card.kind !== "fog" && card.kind !== "kitten") ?? plays.find(({ card }) => card.kind === "fog") ?? plays[0];
+    const overlord = trick.find(({ card }) => card.kind === "overlord");
+    if (overlord) return overlord;
+    const lead = leadFaction(trick);
+    if (!lead) return trick.find(({ card }) => card.kind === "kitten");
+    const trumpPlays = trick.filter(({ card }) => card.faction === trump);
+    const candidates = trumpPlays.length ? trumpPlays : trick.filter(({ card }) => card.faction === lead);
+    return candidates.reduce((best, play) => play.card.value > best.card.value ? play : best);
   }
   function settleTrick(state) {
     if (state.activeAdjust) {
       state.phase = "adjustBid";
       return;
     }
-    while (state.pendingSwaps.length) {
-      const playerIndex = state.pendingSwaps.shift();
-      if (!state.players[playerIndex].hand.length) continue;
-      state.activeSwap = {
-        playerIndex,
-        availableCards: state.trick.map((play, index) => ({ ...play, trickIndex: index }))
-      };
-      state.phase = "swap";
+    const roundOver = state.players.every((player) => player.hand.length === 0);
+    if (state.pendingPass && !roundOver) {
+      state.pendingPass = false;
+      state.passCards = state.players.map(() => null);
+      state.phase = "pass";
       return;
     }
-    if (state.players.every((player) => player.hand.length === 0)) finishRound(state);
+    if (roundOver) finishRound(state);
     else state.phase = "trickResult";
   }
-  function swapCards(state, playerIndex, trickIndex, handCardId) {
-    if (state.phase !== "swap" || state.activeSwap?.playerIndex !== playerIndex) {
-      throw new Error("Diese Person kann gerade keinen Kartentausch ausführen.");
-    }
-    const trickCard = state.trick[trickIndex];
-    const player = state.players[playerIndex];
-    const handIndex2 = player.hand.findIndex((card) => card.id === handCardId);
-    if (!trickCard || handIndex2 < 0) throw new Error("Bitte wähle eine Karte aus dem Stich und eine aus deiner Hand.");
-    const [handCard] = player.hand.splice(handIndex2, 1);
-    player.hand.push(trickCard.card);
-    state.trick[trickIndex] = { ...trickCard, card: handCard };
-    state.activeSwap = null;
-    state.turn = playerIndex;
+  function passCard(state, playerIndex, cardId) {
+    if (state.phase !== "pass") throw new Error("Gerade wird keine Karte weitergegeben.");
+    if (state.passCards[playerIndex] !== null) throw new Error("Du hast deine Karte schon gewählt.");
+    if (!state.players[playerIndex].hand.some((card) => card.id === cardId)) throw new Error("Diese Karte hast du nicht auf der Hand.");
+    state.passCards[playerIndex] = cardId;
+    if (state.passCards.includes(null)) return state;
+    const given = state.players.map((player, index) => {
+      const card = player.hand.find((entry) => entry.id === state.passCards[index]);
+      player.hand = player.hand.filter((entry) => entry !== card);
+      return card;
+    });
+    state.received = [];
+    given.forEach((card, from) => {
+      const to = nextPlayer(state, from);
+      state.players[to].hand.push(card);
+      state.received[to] = { cardId: card.id, from };
+    });
+    state.passCards = null;
     settleTrick(state);
     return state;
   }
@@ -1892,9 +2005,8 @@ body,
     if (!options.includes(bid)) throw new Error(`Die neue Ansage muss ${options.join(" oder ")} sein.`);
     const player = state.players[playerIndex];
     player.bid = bid;
-    state.message = `${player.name} gewinnt den Stich und ändert die Ansage auf ${bid}.`;
+    state.message += ` Neue Ansage: ${bid}.`;
     state.activeAdjust = null;
-    state.turn = playerIndex;
     settleTrick(state);
     return state;
   }
@@ -1920,6 +2032,7 @@ body,
   function continueAfterTrick(state) {
     if (state.phase !== "trickResult") throw new Error("Es gibt keinen Stich fortzusetzen.");
     state.trick = [];
+    state.received = null;
     state.turn = state.nextLeader;
     state.phase = "playing";
     state.message = "";
@@ -1937,7 +2050,13 @@ body,
   function getCard(cardId) {
     return CARD_DEFINITIONS.find((card) => card.id === cardId);
   }
-  var FACTIONS, SPECIALS, CARD_DEFINITIONS, EFFECT_REGISTRY, GUESSER_VALUE;
+  function getSpecialTypes() {
+    return SPECIAL_TYPES.map((card) => ({ value: null, ...card, choosesFaction: Boolean(card.value) }));
+  }
+  function getCardDefinitions() {
+    return CARD_DEFINITIONS.map((card) => ({ ...card }));
+  }
+  var FACTIONS, RULES_VERSION, SPECIAL_TYPES, CARD_DEFINITIONS, EFFECT_REGISTRY;
   var init_game = __esm({
     "spiel/game.js"() {
       FACTIONS = [
@@ -1946,76 +2065,58 @@ body,
         { id: "hain", name: "Hain", symbol: "✿", color: "grove" },
         { id: "sturm", name: "Sturm", symbol: "✦", color: "gale" }
       ];
-      SPECIALS = [
-        ...Array.from({ length: 4 }, (_, index) => ({
-          id: `sonnenbote-${index + 1}`,
-          name: "Sonnenbote",
-          kind: "sun",
-          symbol: "☼",
-          description: "Schlägt alle Zahlenkarten, auch Trumpf. Nur der Overlord ist stärker."
-        })),
-        ...Array.from({ length: 4 }, (_, index) => ({
-          id: `nebelbote-${index + 1}`,
-          name: "Nebelbote",
-          kind: "fog",
-          symbol: "☁",
-          description: "Verliert gegen alle Karten außer dem Kätzchen."
-        })),
-        {
-          id: "schwarzes-loch",
-          name: "Schwarzes Loch",
-          kind: "blackhole",
-          symbol: "◉",
-          description: "Hebt den Stich auf. Die erste Person damit beginnt erneut."
-        },
-        ...Array.from({ length: 3 }, (_, index) => ({
-          id: `richtungswechsel-${index + 1}`,
-          name: "Richtungswechsel",
-          kind: "direction",
-          symbol: "↶",
-          description: "Die zuletzt ausspielende Person beginnt den nächsten Stich."
-        })),
-        ...Array.from({ length: 3 }, (_, index) => ({
-          id: `tauschkarte-${index + 1}`,
-          name: "Tauschkarte",
-          kind: "swap",
-          symbol: "⇄",
-          description: "Tausche nach dem Stich eine Karte aus dem Stich gegen eine Handkarte."
-        })),
-        ...Array.from({ length: 1 }, (_, index) => ({
-          id: `trumpffunke-${index + 1}`,
-          name: "Trumpffunke",
-          kind: "spark",
-          symbol: "⚡",
-          description: "Trumpf mit Stärke 13. Der Sonnenbote schlägt ihn."
-        })),
-        {
-          id: "bombe",
-          name: "Bombe",
-          kind: "bomb",
-          symbol: "💣",
-          description: "Niemand bekommt den Stich. Wer ihn gewonnen hätte, beginnt den nächsten."
-        },
-        {
-          id: "guesser",
-          name: "Guesser",
-          kind: "guesser",
-          symbol: "7½",
-          description: "Zählt 7½. Wer den Stich gewinnt, muss die eigene Ansage um 1 ändern."
-        },
+      RULES_VERSION = 2;
+      SPECIAL_TYPES = [
         {
           id: "overlord",
           name: "Overlord",
           kind: "overlord",
+          count: 4,
           symbol: "👑",
-          description: "Schlägt alles, auch den Sonnenboten. Nur gegen das Kätzchen verliert er."
+          description: "Schlägt alle anderen Karten. Liegen mehrere im Stich, gewinnt der zuerst gelegte."
         },
         {
           id: "kaetzchen",
           name: "Kätzchen",
           kind: "kitten",
+          count: 4,
           symbol: "🐱",
-          description: "Verliert gegen alles, auch gegen den Nebelboten. Liegt der Overlord im Stich, gewinnt es."
+          description: "Verliert gegen alle anderen Karten. Liegen nur Kätzchen im Stich, gewinnt das zuerst gelegte."
+        },
+        {
+          id: "schwarzes-loch",
+          name: "Schwarzes Loch",
+          kind: "blackhole",
+          count: 1,
+          symbol: "◉",
+          description: "Der Stich ist weg, niemand bekommt ihn. Wer ihn gewonnen hätte, beginnt den nächsten."
+        },
+        {
+          id: "sphaere",
+          name: "Sphäre",
+          kind: "sphere",
+          count: 1,
+          value: 7.5,
+          symbol: "🔮",
+          description: "Wer den Stich bekommt, muss die eigene Ansage um 1 erhöhen oder senken."
+        },
+        {
+          id: "reverse",
+          name: "Reverse",
+          kind: "reverse",
+          count: 1,
+          value: 8.5,
+          symbol: "🔄",
+          description: "Nach dem Stich läuft die Spielreihenfolge bis zum Ende der Runde andersherum."
+        },
+        {
+          id: "wurmloch",
+          name: "Wurmloch",
+          kind: "wormhole",
+          count: 1,
+          value: 9.5,
+          symbol: "🌀",
+          description: "Nach dem Stich gibt jede Person eine Handkarte an die nächste in der Reihenfolge weiter."
         }
       ];
       CARD_DEFINITIONS = [
@@ -2030,25 +2131,25 @@ body,
             description: `${faction.name}, Kartenwert ${index + 1}.`
           }))
         ),
-        ...SPECIALS.map((card) => ({
-          ...card,
-          faction: null,
-          value: null
-        }))
+        ...SPECIAL_TYPES.flatMap(
+          ({ count, ...card }) => Array.from({ length: count }, (_, index) => ({
+            value: null,
+            ...card,
+            id: count > 1 ? `${card.id}-${index + 1}` : card.id,
+            faction: null,
+            // Bei Karten mit Wert kommt die Farbe erst beim Legen dazu.
+            choosesFaction: Boolean(card.value)
+          }))
+        )
       ];
       EFFECT_REGISTRY = Object.freeze({
-        sun: "trickResolution",
-        fog: "trickResolution",
-        blackhole: "trickResolution",
-        direction: "afterTrick",
-        swap: "afterTrick",
-        spark: "trickResolution",
-        bomb: "trickResolution",
-        guesser: "afterTrick",
         overlord: "trickResolution",
-        kitten: "trickResolution"
+        kitten: "trickResolution",
+        blackhole: "trickResolution",
+        sphere: "afterTrick",
+        reverse: "afterTrick",
+        wormhole: "afterTrick"
       });
-      GUESSER_VALUE = 7.5;
       validateCardDefinitions();
     }
   });
@@ -2326,6 +2427,9 @@ body,
       game: raw.game ?? null
     };
   }
+  function dropOutdatedGame(room) {
+    return room.game && room.game.rules !== RULES_VERSION ? { ...room, game: null } : room;
+  }
   function openRoomInfo(room) {
     if (!room.open || room.game || room.players.length >= MAX_PLAYERS) return null;
     return {
@@ -2358,10 +2462,9 @@ body,
       if (state.bidIndex !== playerIndex) throw new Error("Du bist gerade nicht mit deiner Vorhersage an der Reihe.");
       room.game = submitBid(state, payload.bid);
     } else if (action === "play") {
-      room.game = playCard(state, playerIndex, payload.cardId);
-    } else if (action === "swap") {
-      if (!Number.isInteger(payload.trickIndex)) throw new Error("Bitte wähle eine Karte aus dem Stich.");
-      room.game = swapCards(state, playerIndex, payload.trickIndex, payload.handCardId);
+      room.game = playCard(state, playerIndex, payload.cardId, payload.faction);
+    } else if (action === "pass") {
+      room.game = passCard(state, playerIndex, payload.cardId);
     } else if (action === "adjust-bid") {
       room.game = adjustBid(state, playerIndex, payload.bid);
     } else if (action === "continue") {
@@ -2392,6 +2495,7 @@ body,
     }
     const state = room.game;
     const bidding = state.phase === "bidding";
+    const received = state.phase === "trickResult" ? state.received?.[playerIndex] : null;
     return {
       ...base,
       status: "playing",
@@ -2403,11 +2507,13 @@ body,
         bidIndex: state.bidIndex,
         trump: state.trump,
         nextLeader: state.nextLeader,
-        message: state.message,
+        message: received ? `Du bekommst ${getCard(received.cardId).name} von ${state.players[received.from].name}.` : state.message,
+        direction: state.direction,
         history: state.history,
-        activeSwap: state.phase === "swap" ? { playerIndex: state.activeSwap.playerIndex } : null,
+        // Welche Karte jemand weitergibt, bleibt verdeckt. Zu sehen ist nur, wer schon gewählt hat.
+        passed: state.phase === "pass" ? state.passCards.map((cardId) => cardId !== null) : null,
         activeAdjust: state.phase === "adjustBid" ? { playerIndex: state.activeAdjust.playerIndex } : null,
-        trick: state.trick.map((play) => ({ cardId: play.card.id, playerIndex: play.playerIndex })),
+        trick: state.trick.map((play) => ({ cardId: play.card.id, faction: play.card.faction, playerIndex: play.playerIndex })),
         players: state.players.map((player, index) => ({
           id: index,
           name: player.name,
@@ -2448,7 +2554,7 @@ body,
       const release = await holdLock(`fraktionen-host-${code}`);
       if (release) {
         try {
-          return hostRoom({ room: hosted, peer: await reopenHostPeer(code), release });
+          return hostRoom({ room: dropOutdatedGame(hosted), peer: await reopenHostPeer(code), release });
         } catch (error) {
           release();
           throw error;
@@ -2566,13 +2672,13 @@ body,
       publish();
     }
     function readPlayerKey(message) {
-      if (typeof message.playerKey === "string" && /^[0-9a-f]{48}$/.test(message.playerKey)) return message.playerKey;
-      throw new Error("Deine Fassung des Spiels passt nicht zu diesem Raum. Lade die neue Fassung.");
+      if (message.rules === RULES_VERSION && typeof message.playerKey === "string" && /^[0-9a-f]{48}$/.test(message.playerKey)) return message.playerKey;
+      throw new Error("Deine Fassung des Spiels passt nicht zu diesem Raum. Alle brauchen die neueste Fassung.");
     }
     function accept(conn) {
       let playerKey = null;
       let greeted = false;
-      const challenge = () => send(conn, { type: "challenge" });
+      const challenge = () => send(conn, { type: "challenge", rules: RULES_VERSION });
       if (conn.open) challenge();
       else conn.on("open", challenge);
       const drop = () => {
@@ -2818,7 +2924,13 @@ body,
       conn.on("data", (message) => {
         if (done) return;
         if (message?.type === "challenge" && !welcomed) {
-          send(conn, { type: "hello", name, playerKey: seat.key });
+          if (message.rules !== RULES_VERSION) {
+            const error = new Error("Dieser Raum läuft mit einer anderen Fassung des Spiels. Alle brauchen die neueste Fassung.");
+            error.rejected = true;
+            end(error);
+            return;
+          }
+          send(conn, { type: "hello", name, playerKey: seat.key, rules: RULES_VERSION });
         } else if (message?.type === "welcome" && !welcomed) {
           welcomed = true;
           clearTimeout(timer);
@@ -2965,6 +3077,11 @@ body,
   function randomKey() {
     return [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
   }
+  function readPlayedCard({ cardId, faction }) {
+    const card = getCard(cardId);
+    if (!card?.choosesFaction || !FACTIONS.some((entry) => entry.id === faction)) return card;
+    return { ...card, faction };
+  }
   function readView(raw) {
     const int = (value) => Number.isFinite(value) ? Math.trunc(value) : 0;
     const optionalInt = (value) => value === null || value === void 0 ? null : int(value);
@@ -3001,9 +3118,10 @@ body,
         trump: text(game2.trump),
         nextLeader: int(game2.nextLeader),
         message: text(game2.message),
-        activeSwap: game2.activeSwap ? { playerIndex: int(game2.activeSwap.playerIndex) } : null,
+        direction: game2.direction === -1 ? -1 : 1,
+        passed: Array.isArray(game2.passed) ? game2.passed.map((done) => done === true) : null,
         activeAdjust: game2.activeAdjust ? { playerIndex: int(game2.activeAdjust.playerIndex) } : null,
-        trick: list(game2.trick).map((play) => ({ card: getCard(play.cardId), playerIndex: int(play.playerIndex) })).filter((play) => play.card),
+        trick: list(game2.trick).map((play) => ({ card: readPlayedCard(play), playerIndex: int(play.playerIndex) })).filter((play) => play.card),
         history: list(game2.history).map((entry) => ({
           round: int(entry.round),
           players: list(entry.players).map((player) => ({
@@ -3044,7 +3162,7 @@ body,
       CONNECT_TIMEOUT_MS = 15e3;
       RETRY_MS2 = 2500;
       HANDOVER_TIMEOUT_MS = 3e3;
-      PHASES = ["bidding", "playing", "adjustBid", "swap", "trickResult", "roundEnd", "gameEnd"];
+      PHASES = ["bidding", "playing", "adjustBid", "pass", "trickResult", "roundEnd", "gameEnd"];
       wait = (ms) => new Promise((resolve) => {
         setTimeout(resolve, ms);
       });
@@ -3053,6 +3171,79 @@ body,
 
   // spiel/app.js
   init_game();
+
+  // spiel/card-guide.js
+  init_game();
+  var HALF = (value) => String(value).replace(".5", "½");
+  function cardFace(card) {
+    const faction = FACTIONS.find((entry) => entry.id === card.faction);
+    const value = card.value ? `<span class="card-value">${HALF(card.value)}</span>` : "";
+    if (card.kind === "number") {
+      return {
+        className: faction.color,
+        label: `${card.name}, Wert ${card.value}`,
+        html: `${value}<span class="card-symbol">${faction.symbol}</span>`
+      };
+    }
+    return {
+      className: `special ${card.value ? "valued" : ""} ${faction?.color ?? `special-${card.kind}`}`,
+      label: `${card.name}${card.value ? `, Wert ${HALF(card.value)}` : ""}${faction ? `, Farbe ${faction.name}` : ""}`,
+      html: `${value}<span class="card-symbol">${card.symbol}${faction ? `<i>${faction.symbol}</i>` : ""}</span>`
+    };
+  }
+  function guideRow(card, title, text) {
+    const { className, html } = cardFace(card);
+    return `<li><span class="card guide-card ${className}" aria-hidden="true">${html}</span>
+    <div><h3>${title}</h3><p>${text}</p></div></li>`;
+  }
+  function guideHtml() {
+    const special = (card) => guideRow(
+      card,
+      `${card.name} <small>${card.count}×${card.value ? ` · Wert ${HALF(card.value)}` : " · farblos"}</small>`,
+      `${card.description}${card.choosesFaction ? " Beim Legen wählst du ihre Farbe." : ""}`
+    );
+    const colors = FACTIONS.map((faction) => `<span class="faction-chip ${faction.color}"><span>${faction.symbol}</span> ${faction.name}</span>`).join("");
+    return `<p class="guide-count">${getCardDefinitions().length} Karten im Spiel</p>
+    <ul class="guide-list">
+      ${guideRow({ kind: "number", faction: "flut", value: 12, name: "" }, "Zahlenkarten <small>4 Farben, je 1 bis 12</small>", "Die höhere Zahl gewinnt. Trumpf schlägt alle anderen Farben.")}
+    </ul>
+    <div class="guide-colors">${colors}</div>
+    <h2>Sonderkarten</h2>
+    <p>Du darfst sie immer legen, auch wenn du bedienen könntest.</p>
+    <ul class="guide-list">${getSpecialTypes().map(special).join("")}</ul>
+    <h2>So gewinnst du einen Stich</h2>
+    <ol class="guide-rules">
+      <li>Der zuerst gelegte Overlord gewinnt.</li>
+      <li>Ohne Overlord gewinnt die höchste Trumpfkarte.</li>
+      <li>Ohne Trumpf gewinnt die höchste Karte der angespielten Farbe.</li>
+      <li>Liegen nur Kätzchen, gewinnt das erste.</li>
+    </ol>
+    <h2>Gut zu wissen</h2>
+    <ul class="guide-rules">
+      <li><b>Bedienen:</b> Die erste Karte mit Farbe bestimmt die Farbe des Stichs. Hast du Zahlenkarten dieser Farbe, musst du eine davon oder eine Sonderkarte legen.</li>
+      <li><b>Farbe wählen:</b> Sphäre, Reverse und Wurmloch zählen mit ihrem Wert in der gewählten Farbe. Als Trumpf können sie den Stich gewinnen. Liegen sie vorn, müssen die anderen diese Farbe bedienen.</li>
+      <li><b>Schwarzes Loch:</b> Sphäre, Reverse und Wurmloch im selben Stich wirken dann nicht.</li>
+      <li><b>Sphäre:</b> Die Ansage bleibt zwischen 0 und der Zahl der Karten in dieser Runde.</li>
+      <li><b>Wurmloch:</b> Alle wählen gleichzeitig. Im letzten Stich einer Runde passiert nichts, weil niemand mehr Karten hat.</li>
+      <li><b>Punkte:</b> Ansage getroffen: 8 + 2 × Ansage. Daneben: −3 je Stich Unterschied.</li>
+    </ul>`;
+  }
+  function initCardGuide() {
+    const dialog = document.querySelector("#card-guide");
+    document.querySelector("#card-guide-content").innerHTML = guideHtml();
+    document.querySelectorAll(".open-guide").forEach((button) => {
+      button.addEventListener("click", () => {
+        dialog.showModal();
+        dialog.scrollTop = 0;
+      });
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    document.querySelector("#close-guide").addEventListener("click", () => dialog.close());
+  }
+
+  // spiel/app.js
   init_online_config();
 
   // spiel/platform.js
@@ -3316,7 +3507,7 @@ Zugangscode: ${code}`;
   }
 
   // spiel/app.js
-  var CARD_ORDER = ["overlord", "sun", "spark", "guesser", "direction", "swap", "bomb", "blackhole", "fog", "kitten"];
+  var CARD_ORDER = ["sphere", "reverse", "wormhole", "blackhole", "overlord", "kitten"];
   var CROWN = `<svg class="crown" viewBox="0 0 24 18" role="img" aria-label="Führt"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z"/></svg>`;
   var ONLINE_STORAGE_KEY = "fraktionen-online-session-v1";
   var $ = (selector) => document.querySelector(selector);
@@ -3326,8 +3517,8 @@ Zugangscode: ${code}`;
   var toast = $("#toast");
   var game = null;
   var toastTimer;
-  var selectedSwapCard = null;
-  var selectedSwapTrickIndex = null;
+  var colorCard = null;
+  var passChoice = null;
   var chosenBid = null;
   var shownTrick = /* @__PURE__ */ new Set();
   var onlineRoom = null;
@@ -3341,7 +3532,7 @@ Zugangscode: ${code}`;
     onRaise: () => renderStatus(),
     onPlay: (cardId) => handlePlayCard(cardId),
     onPick: (cardId) => {
-      selectedSwapCard = cardId;
+      passChoice = cardId;
       render();
     }
   });
@@ -3350,6 +3541,7 @@ Zugangscode: ${code}`;
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") toggleScores(false);
   });
+  initCardGuide();
   $("#new-game").addEventListener("click", confirmLeave);
   $("#create-room").addEventListener("click", () => startOnlineConnection("", { open: openRoomList && $("#room-open").checked }));
   $("#join-room-form").addEventListener("submit", (event) => {
@@ -3420,7 +3612,10 @@ Zugangscode: ${code}`;
     if (!game) return;
     gameScreen.dataset.phase = game.phase;
     if (game.phase !== "bidding" || !isOwnTurn()) chosenBid = null;
-    $("#round-indicator").textContent = `Runde ${game.round}/10`;
+    const holds = (cardId) => game.players[handIndex()].hand.some((card) => card.id === cardId);
+    if (game.phase !== "playing" || !isOwnTurn() || !holds(colorCard)) colorCard = null;
+    if (game.phase !== "pass" || !isOwnTurn() || !holds(passChoice)) passChoice = null;
+    $("#round-indicator").textContent = `Runde ${game.round}/10${game.direction < 0 ? " · ↺ Reihenfolge umgekehrt" : ""}`;
     renderScores();
     renderTrump();
     renderAvatars();
@@ -3558,10 +3753,6 @@ Zugangscode: ${code}`;
       $("#lobby-message").textContent = view.players.length < 3 ? `Noch ${3 - view.players.length} ${3 - view.players.length === 1 ? "Person" : "Personen"} bis zum Spielstart.` : isOwner ? "Alle bereit? Du kannst das Spiel starten." : "Warte, bis die leitende Person das Spiel startet.";
       return;
     }
-    if (view.game.phase !== "swap" || view.game.activeSwap?.playerIndex !== game?.activeSwap?.playerIndex) {
-      selectedSwapCard = null;
-      selectedSwapTrickIndex = null;
-    }
     game = view.game;
     setupScreen.classList.add("hidden");
     gameScreen.classList.remove("hidden");
@@ -3604,8 +3795,8 @@ Zugangscode: ${code}`;
     lobbyPlayerCount = 0;
     wasOwner = null;
     game = null;
-    selectedSwapCard = null;
-    selectedSwapTrickIndex = null;
+    colorCard = null;
+    passChoice = null;
     sessionStorage.removeItem(ONLINE_STORAGE_KEY);
     localStorage.removeItem(ONLINE_STORAGE_KEY);
     const url = new URL(location.href);
@@ -3696,8 +3887,9 @@ Zugangscode: ${code}`;
     trump.title = `Trumpf: ${faction.name}`;
     trump.setAttribute("aria-label", trump.title);
   }
-  function highlightedIndex() {
-    return ["roundEnd", "gameEnd"].includes(game.phase) ? -1 : activePlayerIndex();
+  function isWaitedFor(index) {
+    if (game.phase === "pass") return !game.passed[index];
+    return !["roundEnd", "gameEnd"].includes(game.phase) && index === activePlayerIndex();
   }
   function isLeading(player) {
     return game.history.length > 0 && player.score === Math.max(...game.players.map((entry) => entry.score));
@@ -3730,7 +3922,7 @@ Zugangscode: ${code}`;
       const player = game.players[index];
       const seat = document.createElement("div");
       seat.className = `avatar player-${index} ${trickState(player)}`;
-      seat.classList.toggle("active", highlightedIndex() === index);
+      seat.classList.toggle("active", isWaitedFor(index));
       seat.classList.toggle("offline", player.connected === false);
       const side = (place - (count - 1) / 2) * spacing;
       seat.style.setProperty("--side", side.toFixed(3));
@@ -3746,7 +3938,7 @@ Zugangscode: ${code}`;
   function renderOwn() {
     const index = handIndex();
     const player = game.players[index];
-    const active = highlightedIndex() === index;
+    const active = isWaitedFor(index);
     const points = $("#open-scores");
     points.className = `own-points player-${index}`;
     points.innerHTML = `${isLeading(player) ? CROWN : ""}<b>${player.score}</b><small>PKT</small>`;
@@ -3762,18 +3954,18 @@ Zugangscode: ${code}`;
     const active = game.players[activePlayerIndex()]?.name ?? "";
     const who = own ? "Du bist" : `${active} ist`;
     const line = $("#status-line");
-    line.classList.toggle("own-turn", own && highlightedIndex() >= 0);
+    line.classList.toggle("own-turn", own && isWaitedFor(handIndex()));
     line.textContent = {
       bidding: own ? "Wie viele Stiche?" : `${active} sagt an`,
-      playing: `${who} dran`,
-      adjustBid: own ? "Guesser! Ändere deine Ansage" : `${active} ändert die Ansage`,
-      swap: !own ? `${active} tauscht` : selectedSwapTrickIndex === null ? "Welche Karte nimmst du?" : "Welche gibst du dafür?",
+      playing: colorCard ? `Welche Farbe hat ${getCard(colorCard).name}?` : `${who} dran`,
+      adjustBid: own ? "Sphäre! Ändere deine Ansage" : `${active} ändert die Ansage`,
+      pass: own ? `Wurmloch! Wähle eine Karte für ${game.players[nextPlayer(game, handIndex())].name}` : `Warte auf ${game.players.filter((_, index) => isWaitedFor(index)).map((player) => player.name).join(", ")}`,
       trickResult: game.message
     }[game.phase] ?? "";
     const info = $("#card-info");
     const card = game.players[handIndex()]?.hand.find((entry) => entry.id === hand.raised());
     const parts = [];
-    if (card && card.kind !== "number") parts.push(`${card.name}: ${card.description}`);
+    if (card && card.kind !== "number") parts.push(`${card.name}: ${card.description}${card.choosesFaction ? " Farbe wählst du beim Legen." : ""}`);
     if (card && game.phase === "playing" && own) {
       if (!matchMedia("(hover: hover)").matches) parts.push("Nochmal antippen oder hochziehen.");
     }
@@ -3827,37 +4019,37 @@ Zugangscode: ${code}`;
     }
     const own = isOwnTurn();
     const legalIds = game.phase === "playing" && own ? new Set(playableCardIds(game, index)) : null;
-    const pick = game.phase === "swap" && own;
+    const pick = game.phase === "pass" && own;
     const entries = sortHand(player.hand).filter((card) => !legalIds || legalIds.has(card.id)).map((card) => {
       const element = createCard(card, "hand-card");
-      element.classList.toggle("chosen", pick && selectedSwapCard === card.id);
+      element.classList.toggle("chosen", card.id === passChoice || card.id === colorCard);
       host.append(element);
       return { id: card.id, element, playable: Boolean(legalIds) };
     });
     hand.update(entries, { keepRaised: Boolean(legalIds), pick, slots: game.round });
   }
   function createCard(card, extraClass = "") {
-    const faction = FACTIONS.find((entry) => entry.id === card.faction);
-    const color = faction?.color ?? `special-${card.kind}`;
-    const symbol = faction?.symbol ?? card.symbol;
+    const { className, label, html } = cardFace(card);
     const cardEl = document.createElement("button");
     cardEl.type = "button";
-    cardEl.className = `card ${color} ${extraClass}`;
-    cardEl.setAttribute("aria-label", card.kind === "number" ? `${card.name}, Wert ${card.value}` : card.name);
+    cardEl.className = `card ${className} ${extraClass}`;
+    cardEl.setAttribute("aria-label", label);
     if (card.kind !== "number") cardEl.title = `${card.name}: ${card.description}`;
-    cardEl.innerHTML = `${card.kind === "number" ? `<span class="card-value">${card.value}</span>` : ""}<span class="card-symbol">${symbol}</span>`;
+    cardEl.innerHTML = html;
     return cardEl;
   }
   function renderAction() {
     const oldBid = actionArea.querySelector(".bid-action");
     const bidKey = game.phase === "bidding" && isOwnTurn() ? `${game.round}-${game.bidIndex}` : "";
     if (oldBid && bidKey && oldBid.dataset.key === bidKey) return;
+    if (colorCard && actionArea.querySelector(".faction-choices")?.dataset.card === colorCard) return;
     actionArea.replaceChildren();
     if (oldBid && !bidKey) flyAway(oldBid);
     const activeIndex = activePlayerIndex();
-    if (["bidding", "playing", "adjustBid", "swap", "trickResult"].includes(game.phase) && activeIndex !== onlineRoom.playerIndex) {
+    if (["bidding", "playing", "adjustBid", "pass", "trickResult"].includes(game.phase) && activeIndex !== onlineRoom.playerIndex) {
       return;
     }
+    if (game.phase === "playing" && colorCard) renderFactionChoice();
     if (game.phase === "bidding") {
       renderBidAction();
     } else if (game.phase === "trickResult") {
@@ -3867,8 +4059,8 @@ Zugangscode: ${code}`;
       actionArea.append(button);
     } else if (game.phase === "adjustBid") {
       renderAdjustAction();
-    } else if (game.phase === "swap") {
-      renderSwapAction();
+    } else if (game.phase === "pass") {
+      renderPassAction();
     } else if (game.phase === "roundEnd") {
       renderRoundSummary();
       if (!onlineRoom.owner) {
@@ -3954,34 +4146,41 @@ Zugangscode: ${code}`;
     wrap.append(buttons);
     actionArea.append(wrap);
   }
-  function renderSwapAction() {
-    const player = game.players[game.activeSwap.playerIndex];
-    const choices = document.createElement("div");
-    choices.className = "swap-choices";
-    const availableCards = game.activeSwap.availableCards ?? game.trick.map((play, trickIndex) => ({ ...play, trickIndex }));
-    availableCards.forEach(({ card, playerIndex, trickIndex }) => {
-      const button = createCard(card, "swap-option");
-      button.classList.toggle("chosen", selectedSwapTrickIndex === trickIndex);
-      button.title = `Von ${game.players[playerIndex].name} gespielt`;
-      button.addEventListener("click", () => {
-        selectedSwapTrickIndex = trickIndex;
+  function renderFactionChoice() {
+    const cardId = colorCard;
+    const wrap = document.createElement("div");
+    wrap.className = "faction-choices";
+    wrap.dataset.card = cardId;
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "Farbe der Karte");
+    for (const faction of FACTIONS) {
+      const button = makeButton(faction.symbol, `faction-choice ${faction.color}`, () => {
+        colorCard = null;
+        playOnline(cardId, faction.id);
         render();
       });
-      choices.append(button);
-    });
-    actionArea.append(choices);
-    if (selectedSwapTrickIndex !== null && selectedSwapCard) {
-      const confirm = makeButton("Karte tauschen", "primary-button", async () => {
-        try {
-          await onlineRoom.act("swap", { trickIndex: selectedSwapTrickIndex, handCardId: selectedSwapCard });
-          selectedSwapCard = null;
-          selectedSwapTrickIndex = null;
-        } catch (error) {
-          showToast(friendlyOnlineError(error));
-        }
-      });
-      actionArea.append(confirm);
+      button.setAttribute("aria-label", faction.name);
+      button.title = faction.id === game.trump ? `${faction.name} (Trumpf)` : faction.name;
+      wrap.append(button);
     }
+    const cancel = makeButton("×", "faction-choice cancel", () => {
+      colorCard = null;
+      render();
+    });
+    cancel.setAttribute("aria-label", "Andere Karte wählen");
+    wrap.append(cancel);
+    actionArea.append(wrap);
+  }
+  function renderPassAction() {
+    if (!passChoice) return;
+    const button = makeButton(`${getCard(passChoice).name} weitergeben`, "primary-button", async () => {
+      try {
+        await onlineRoom.act("pass", { cardId: passChoice });
+      } catch (error) {
+        showToast(friendlyOnlineError(error));
+      }
+    });
+    actionArea.append(button);
   }
   function renderRoundSummary() {
     const summary = document.createElement("p");
@@ -4005,9 +4204,17 @@ Zugangscode: ${code}`;
     summary.innerHTML = `<p class="eyebrow">Nach zehn Runden</p><h2>${winners.length > 1 ? "Geteilter Sieg" : "Der Sieg geht an"}</h2><strong>${winners.map((player) => escapeHtml(player.name)).join(" &amp; ")}</strong><span>${sorted[0].score} Punkte</span>`;
     actionArea.append(summary);
   }
-  async function handlePlayCard(cardId) {
+  function handlePlayCard(cardId) {
+    if (!getCard(cardId).choosesFaction) {
+      playOnline(cardId);
+      return;
+    }
+    colorCard = cardId;
+    render();
+  }
+  async function playOnline(cardId, faction = null) {
     try {
-      await onlineRoom.act("play", { cardId });
+      await onlineRoom.act("play", { cardId, faction });
     } catch (error) {
       showToast(friendlyOnlineError(error));
     }
@@ -4022,7 +4229,10 @@ Zugangscode: ${code}`;
   }
   function activePlayerIndex() {
     if (game.phase === "bidding") return game.bidIndex;
-    if (game.phase === "swap") return game.activeSwap?.playerIndex;
+    if (game.phase === "pass") {
+      const own = handIndex();
+      return game.passed[own] ? game.passed.indexOf(false) : own;
+    }
     if (game.phase === "adjustBid") return game.activeAdjust?.playerIndex;
     if (game.phase === "trickResult") return game.nextLeader;
     return game.turn;
