@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101b29" />
+    <meta
+      name="description"
+      content="Ein taktisches Fraktionen-Stichspiel für 3 bis 6 Personen."
+    />
+    <title>Fraktionen – Das Stichspiel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <section id="setup-screen" class="setup-screen">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <p class="eyebrow">Ein Spiel aus Mut, Taktik &amp; Intuition</p>
+        <h1>FRaktionen<span>.</span></h1>
+        <p class="intro">
+          Sag deine Stiche voraus. Spiele deine Karten klug. Und vertraue nicht
+          immer dem Trumpf.
+        </p>
+
+        <form id="setup-form" class="setup-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Am selben Tisch</p>
+              <h2>Wer spielt mit?</h2>
+            </div>
+            <span class="player-count"><span id="player-count">3</span> / 6</span>
+          </div>
+          <div id="player-inputs" class="player-inputs"></div>
+          <div class="setup-actions">
+            <button id="add-player" class="text-button" type="button">
+              <span aria-hidden="true">＋</span> Person hinzufügen
+            </button>
+            <button class="primary-button" type="submit">
+              Spiel starten <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p class="fine-print">
+            Lokales Pass-and-Play · 3–6 Personen · 10 Runden
+          </p>
+        </form>
+
+        <div class="online-promo">
+          <div>
+            <p class="eyebrow">Über das Internet</p>
+            <p>Erstelle einen Raum und lade andere per Zugangscode ein.</p>
+          </div>
+          <button id="open-online" class="secondary-button" type="button">Online spielen <span aria-hidden="true">↗</span></button>
+        </div>
+        <section id="online-panel" class="online-card hidden">
+          <div>
+            <p class="eyebrow">Online-Partie</p>
+            <h2>Gemeinsam spielen</h2>
+          </div>
+          <label class="online-field">
+            <span>Dein Name</span>
+            <input id="online-name" maxlength="18" autocomplete="nickname" value="Mira" />
+          </label>
+          <button id="create-room" class="primary-button online-wide" type="button">Neuen Raum erstellen <span aria-hidden="true">＋</span></button>
+          <div class="join-divider"><span>oder mit Code beitreten</span></div>
+          <form id="join-room-form" class="join-form">
+            <input id="room-code-input" maxlength="8" autocomplete="one-time-code" placeholder="Zugangscode" aria-label="Zugangscode" />
+            <button class="secondary-button" type="submit">Beitreten <span aria-hidden="true">→</span></button>
+          </form>
+          <p id="online-error" class="online-error hidden" role="status"></p>
+          <p class="fine-print">Wer den Raum erstellt, führt die Partie: Das Spiel muss auf diesem Gerät geöffnet bleiben.</p>
+        </section>
+
+        <section id="online-lobby" class="online-lobby hidden">
+          <button id="leave-lobby" class="text-button back-button" type="button">← Zurück</button>
+          <p class="eyebrow">Dein Spielraum</p>
+          <h2>Teile den Zugangscode</h2>
+          <button id="copy-invite" class="invite-code" type="button" aria-label="Einladung kopieren">
+            <span id="invite-code"></span><small>KLICKEN ZUM KOPIEREN</small>
+          </button>
+          <p id="lobby-message" class="lobby-message">Warte auf Mitspielende …</p>
+          <div id="lobby-players" class="lobby-players"></div>
+          <button id="start-online-game" class="primary-button online-wide" type="button">Spiel starten</button>
+          <p class="fine-print">Mindestens 3 und höchstens 6 Personen</p>
+        </section>
+
+        <div class="faction-preview" aria-label="Die vier Fraktionen">
+          <span class="faction-chip flame"><span>▲</span> Glut</span>
+          <span class="faction-chip tide"><span>◆</span> Flut</span>
+          <span class="faction-chip grove"><span>✿</span> Hain</span>
+          <span class="faction-chip gale"><span>✦</span> Sturm</span>
+        </div>
+      </section>
+
+      <section id="game-screen" class="game-screen hidden">
+        <header class="topbar">
+          <a class="wordmark" href="./" aria-label="Fraktionen Startseite">F<span>.</span></a>
+          <div id="round-indicator" class="round-indicator"></div>
+          <button id="new-game" class="icon-button" type="button" aria-label="Neues Spiel">
+            <span aria-hidden="true">↻</span>
+          </button>
+        </header>
+
+        <div class="game-layout">
+          <aside class="score-panel panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Die Runde</p>
+                <h2>Punktestand</h2>
+              </div>
+              <span id="phase-label" class="phase-pill"></span>
+            </div>
+            <div id="score-list" class="score-list"></div>
+            <div id="round-history" class="round-history"></div>
+            <div class="rules-note">
+              <span class="rules-icon" aria-hidden="true">i</span>
+              <span>Exakt: <b>8 + 2 × Ansage</b><br />Daneben: <b>−3 × Abweichung</b></span>
+            </div>
+          </aside>
+
+          <section class="table-area">
+            <div class="table-header">
+              <div id="trump-display" class="trump-display"></div>
+              <div id="turn-display" class="turn-display"></div>
+            </div>
+            <div id="player-seats" class="player-seats"></div>
+
+            <div class="table-surface">
+              <div class="table-glow"></div>
+              <div id="trick-cards" class="trick-cards" aria-live="polite"></div>
+              <div id="table-message" class="table-message"></div>
+            </div>
+
+            <section id="action-area" class="action-area"></section>
+
+            <section class="hand-section">
+              <div class="hand-heading">
+                <div>
+                  <p class="eyebrow">Deine Karten</p>
+                  <h2 id="hand-title">Hand</h2>
+                </div>
+                <span id="hand-count" class="hand-count"></span>
+              </div>
+              <div id="hand-cards" class="hand-cards"></div>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <div id="privacy-overlay" class="privacy-overlay hidden" role="dialog" aria-modal="true">
+        <div class="privacy-card">
+          <div class="privacy-symbol" aria-hidden="true">◉</div>
+          <p class="eyebrow">Pass &amp; Play</p>
+          <h2 id="privacy-title">Übergabe</h2>
+          <p id="privacy-copy"></p>
+          <button id="privacy-continue" class="primary-button" type="button">
+            Ich bin bereit <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </body>
+</html>
