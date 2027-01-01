@@ -1356,6 +1356,39 @@ body,
   font-weight: 700;
 }
 
+/* Restzeit beim Ausspielen */
+.turn-timer {
+  display: flex;
+  max-width: 220px;
+  align-items: center;
+  gap: 8px;
+  margin: 3px auto 0;
+  color: #bbc7c8;
+}
+
+.turn-timer i {
+  height: 5px;
+  flex: 1;
+  border-radius: 3px;
+  background: linear-gradient(currentColor, currentColor) left / calc(var(--left) * 100%) 100% no-repeat rgba(215, 229, 236, 0.14);
+}
+
+.turn-timer b {
+  min-width: 2ch;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: right;
+}
+
+.own-turn + .turn-timer {
+  color: var(--mint);
+}
+
+.own-turn + .turn-timer.urgent {
+  color: #ff9d80;
+}
+
 .own-tricks {
   display: grid;
   min-width: 70px;
@@ -1792,7 +1825,10 @@ body,
 
         <div class="own-row">
           <button id="open-scores" class="own-points" type="button" aria-expanded="false" aria-controls="score-panel"></button>
-          <p id="status-line" class="status-line" role="status"></p>
+          <div class="status">
+            <p id="status-line" class="status-line" role="status"></p>
+            <div id="turn-timer" class="turn-timer hidden" role="timer" aria-label="Sekunden zum Ausspielen"><i></i><b></b></div>
+          </div>
           <div id="own-tricks" class="own-tricks" role="img"></div>
         </div>
         <div id="hand-cards" class="hand-cards"></div>
@@ -1963,6 +1999,27 @@ body,
     const mustFollow = lead && hand2.some((card) => card.faction === lead);
     return hand2.filter((card) => !mustFollow || card.faction === lead || !card.faction).map((card) => card.id);
   }
+  function sortHand(cards) {
+    const place = (card) => {
+      const faction = FACTIONS.findIndex((entry) => entry.id === card.faction);
+      return faction < 0 ? 1e3 + CARD_ORDER.indexOf(card.kind) : faction * 100 + card.value;
+    };
+    return [...cards].sort((a, b) => place(a) - place(b));
+  }
+  function turnId(state) {
+    return state.round * 100 + state.players.reduce((sum, player) => sum + player.hand.length, 0);
+  }
+  function chooseAutoPlay(state) {
+    const player = state.players[state.turn];
+    const legal = new Set(playableCardIds(state));
+    const cards = sortHand(player.hand).filter((card2) => legal.has(card2.id));
+    const full = player.tricks >= player.bid;
+    const card = full ? cards[0] : cards[cards.length - 1];
+    if (!card.choosesFaction) return { cardId: card.id, faction: null };
+    const lead = leadFaction(state.trick);
+    const harmless = FACTIONS.find(({ id }) => id !== state.trump && id !== lead).id;
+    return { cardId: card.id, faction: full ? harmless : state.trump };
+  }
   function asPlayed(card, faction) {
     if (!card?.choosesFaction) return card;
     if (!FACTIONS.some((entry) => entry.id === faction)) throw new Error(`Wähle eine Farbe für die Karte ${card.name}.`);
@@ -2120,7 +2177,7 @@ body,
   function getCardDefinitions() {
     return CARD_DEFINITIONS.map((card) => ({ ...card }));
   }
-  var FACTIONS, RULES_VERSION, SPECIAL_TYPES, CARD_DEFINITIONS, EFFECT_REGISTRY;
+  var FACTIONS, RULES_VERSION, SPECIAL_TYPES, CARD_DEFINITIONS, EFFECT_REGISTRY, CARD_ORDER;
   var init_game = __esm({
     "spiel/game.js"() {
       FACTIONS = [
@@ -2129,7 +2186,7 @@ body,
         { id: "hain", name: "Hain", symbol: "✿", color: "grove" },
         { id: "sturm", name: "Sturm", symbol: "✦", color: "gale" }
       ];
-      RULES_VERSION = 3;
+      RULES_VERSION = 4;
       SPECIAL_TYPES = [
         {
           id: "overlord",
@@ -2215,6 +2272,7 @@ body,
         wormhole: "afterTrick"
       });
       validateCardDefinitions();
+      CARD_ORDER = ["sphere", "reverse", "wormhole", "blackhole", "overlord", "kitten"];
     }
   });
 
@@ -2225,6 +2283,50 @@ body,
       openRoomList = false;
       peerServer = null;
       iceServers = null;
+    }
+  });
+
+  // spiel/turn-clock.js
+  function createTurnClock(now = Date.now) {
+    let turn = null;
+    let left = 0;
+    let last = now();
+    let paused = false;
+    return {
+      /** Nach jeder Änderung am Raum aufrufen. Jeder neue Zug beginnt mit der vollen Zeit. */
+      sync(game2, pause = false) {
+        const current = game2?.phase === "playing" ? turnId(game2) : null;
+        if (current !== turn) {
+          turn = current;
+          left = TURN_MS;
+          last = now();
+        }
+        paused = pause;
+      },
+      /** Restzeit für die Anzeige oder null, wenn gerade keine Uhr läuft. */
+      left: () => turn === null || paused ? null : Math.max(0, left),
+      /**
+       * Lässt die Zeit weiterlaufen. idle heißt: Es ist sicher, dass keine Karte mehr unterwegs ist.
+       * Sonst wird nach Ablauf noch etwas gewartet, weil die Verbindung gestört sein könnte.
+       * Liefert "expired", wenn automatisch gespielt werden soll, und "resumed" nach einem Ruhezustand.
+       */
+      tick(idle) {
+        const passed = now() - last;
+        last = now();
+        if (turn === null || paused) return null;
+        if (passed > SLEEP_MS) return "resumed";
+        left -= Math.max(0, passed);
+        return left <= (idle ? 0 : -GRACE_MS) ? "expired" : null;
+      }
+    };
+  }
+  var TURN_MS, SLEEP_MS, GRACE_MS;
+  var init_turn_clock = __esm({
+    "spiel/turn-clock.js"() {
+      init_game();
+      TURN_MS = 3e4;
+      SLEEP_MS = 6e3;
+      GRACE_MS = 1e4;
     }
   });
 
@@ -2526,6 +2628,9 @@ body,
       if (state.bidIndex !== playerIndex) throw new Error("Du bist gerade nicht mit deiner Vorhersage an der Reihe.");
       room.game = submitBid(state, payload.bid);
     } else if (action === "play") {
+      if (payload.turn !== void 0 && payload.turn !== turnId(state)) {
+        throw new Error("Deine Karte kam zu spät. Die Zeit war abgelaufen.");
+      }
       room.game = playCard(state, playerIndex, payload.cardId, payload.faction);
     } else if (action === "pass") {
       room.game = passCard(state, playerIndex, payload.cardId);
@@ -2541,6 +2646,14 @@ body,
       throw new Error("Diese Spielaktion ist unbekannt.");
     }
   }
+  function playForIdle(room) {
+    const state = structuredClone(room.game);
+    const { cardId, faction } = chooseAutoPlay(state);
+    const { trick } = state;
+    playCard(state, state.turn, cardId, faction);
+    trick[trick.length - 1].auto = true;
+    room.game = state;
+  }
   function answerRequest(room, playerKey, { id, action, payload }, perform) {
     const last = room.players[findPlayer(room, playerKey)]?.lastRequest;
     if (last && last.id === id) return last.error;
@@ -2554,7 +2667,7 @@ body,
     if (player) player.lastRequest = { id, error };
     return error;
   }
-  function viewFor(room, playerKey, isConnected = () => true) {
+  function viewFor(room, playerKey, isConnected = () => true, timeLeft = null) {
     const playerIndex = findPlayer(room, playerKey);
     const base = { code: room.code, playerIndex, owner: playerKey === room.ownerKey };
     if (!room.game) {
@@ -2580,6 +2693,9 @@ body,
         phase: state.phase,
         starter: state.starter,
         turn: state.turn,
+        turnId: turnId(state),
+        timeLeft,
+        // Millisekunden bis zum automatischen Ausspielen, null ohne laufende Uhr
         bidIndex: state.bidIndex,
         trump: state.trump,
         trumpCard: state.trumpCard?.id ?? null,
@@ -2590,7 +2706,7 @@ body,
         // Welche Karte jemand weitergibt, bleibt verdeckt. Zu sehen ist nur, wer schon gewählt hat.
         passed: state.phase === "pass" ? state.passCards.map((cardId) => cardId !== null) : null,
         activeAdjust: state.phase === "adjustBid" ? { playerIndex: state.activeAdjust.playerIndex } : null,
-        trick: state.trick.map((play) => ({ cardId: play.card.id, faction: play.card.faction, playerIndex: play.playerIndex })),
+        trick: state.trick.map((play) => ({ cardId: play.card.id, faction: play.card.faction, playerIndex: play.playerIndex, auto: play.auto === true })),
         players: state.players.map((player, index) => ({
           id: index,
           name: player.name,
@@ -2669,6 +2785,9 @@ body,
     let closed = false;
     let onHandoverAnswer = null;
     const announcer = announceRoom(createPeer);
+    const clock = createTurnClock();
+    let idleTurn = null;
+    const clockTimer = setInterval(runClock, 500);
     const isConnected = (key) => key === room.ownerKey || connections.has(key);
     const handle = {
       code: room.code,
@@ -2683,9 +2802,13 @@ body,
       },
       start: async () => perform(room.ownerKey, "start"),
       act: async (action, payload) => perform(room.ownerKey, action, payload),
+      reportIdle() {
+      },
+      // Die eigene Uhr weiß das schon.
       leave() {
         if (closed) return;
         closed = true;
+        clearInterval(clockTimer);
         announcer.stop();
         updateStore(HOSTED_KEY, (rooms) => {
           delete rooms[room.code];
@@ -2731,13 +2854,24 @@ body,
         rooms[room.code] = room;
       });
     }
+    function runClock() {
+      if (closed || !room.game) return;
+      const result = clock.tick(room.players[room.game.turn].key === room.ownerKey || idleTurn === turnId(room.game));
+      if (!result) return;
+      if (result === "expired") {
+        playForIdle(room);
+        save();
+      }
+      publish();
+    }
     function publish() {
       if (closed) return;
+      clock.sync(room.game, connections.size === 0);
       announcer.update(openRoomInfo(room));
       handle.playerIndex = findPlayer(room, room.ownerKey);
-      listener?.(readView(viewFor(room, room.ownerKey, isConnected)));
+      listener?.(readView(viewFor(room, room.ownerKey, isConnected, clock.left())));
       for (const [key, conn] of connections) {
-        send(conn, { type: "view", view: viewFor(room, key, isConnected) });
+        send(conn, { type: "view", view: viewFor(room, key, isConnected, clock.left()) });
       }
     }
     function perform(playerKey, action, payload) {
@@ -2770,6 +2904,7 @@ body,
       conn.on("close", drop);
       conn.on("error", drop);
       conn.on("data", (message) => {
+        if (message?.type === "ping") runClock();
         if (message?.type === "handover-ok") onHandoverAnswer?.(conn);
         if (closed || !message || typeof message !== "object") return;
         if (message.type === "hello" && !greeted) {
@@ -2797,6 +2932,11 @@ body,
           const error = answerRequest(room, playerKey, message, perform);
           save();
           send(conn, { type: "response", id: message.id, error });
+        } else if (message.type === "idle" && playerKey && room.game) {
+          if (room.players[room.game.turn].key === playerKey && message.turn === turnId(room.game)) {
+            idleTurn = message.turn;
+            runClock();
+          }
         } else if (message.type === "leave" && playerKey) {
           leaveRoom(room, playerKey);
           save();
@@ -2852,6 +2992,10 @@ body,
           pending.set(id, { action, payload, resolve, reject });
           if (session) transmit(id);
         });
+      },
+      /** Die Zeit ist um, und es ist keine Karte unterwegs. */
+      reportIdle(turn) {
+        if (session && !hosting && !pending.size) send(session.conn, { type: "idle", turn });
       },
       leave() {
         if (closed) return;
@@ -3205,6 +3349,8 @@ body,
         phase: PHASES.includes(game2.phase) ? game2.phase : "playing",
         starter: int(game2.starter),
         turn: int(game2.turn),
+        turnId: int(game2.turnId),
+        timeLeft: optionalInt(game2.timeLeft),
         bidIndex: int(game2.bidIndex),
         trump: text(game2.trump),
         trumpCard: getCard(game2.trumpCard) ?? null,
@@ -3213,7 +3359,7 @@ body,
         direction: game2.direction === -1 ? -1 : 1,
         passed: Array.isArray(game2.passed) ? game2.passed.map((done) => done === true) : null,
         activeAdjust: game2.activeAdjust ? { playerIndex: int(game2.activeAdjust.playerIndex) } : null,
-        trick: list(game2.trick).map((play) => ({ card: readPlayedCard(play), playerIndex: int(play.playerIndex) })).filter((play) => play.card),
+        trick: list(game2.trick).map((play) => ({ card: readPlayedCard(play), playerIndex: int(play.playerIndex), auto: play.auto === true })).filter((play) => play.card),
         history: list(game2.history).map((entry) => ({
           round: int(entry.round),
           players: list(entry.players).map((player) => ({
@@ -3244,6 +3390,7 @@ body,
       init_online_config();
       init_open_rooms();
       init_room_host();
+      init_turn_clock();
       import_meta = {};
       CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       PEER_PREFIX = "fraktionen-";
@@ -3314,6 +3461,7 @@ body,
     <h2>Gut zu wissen</h2>
     <ul class="guide-rules">
       <li><b>Bedienen:</b> Die erste Karte mit Farbe bestimmt die Farbe des Stichs. Hast du Zahlenkarten dieser Farbe, musst du eine davon oder eine Sonderkarte legen.</li>
+      <li><b>Zeit:</b> Zum Ausspielen hast du 30 Sekunden. Danach fällt automatisch deine linkeste spielbare Karte, wenn du deine angesagten Stiche schon hast, sonst die rechteste.</li>
       <li><b>Farbe wählen:</b> Sphäre, Reverse und Wurmloch zählen mit ihrem Wert in der gewählten Farbe. Als Trumpf können sie den Stich gewinnen. Liegen sie vorn, müssen die anderen diese Farbe bedienen.</li>
       <li><b>Schwarzes Loch:</b> Sphäre, Reverse und Wurmloch im selben Stich wirken dann nicht.</li>
       <li><b>Sphäre:</b> Die Ansage bleibt zwischen 0 und der Zahl der Karten in dieser Runde.</li>
@@ -3600,7 +3748,7 @@ Zugangscode: ${code}`;
   }
 
   // spiel/app.js
-  var CARD_ORDER = ["sphere", "reverse", "wormhole", "blackhole", "overlord", "kitten"];
+  init_turn_clock();
   var CROWN = `<svg class="crown" viewBox="0 0 24 18" role="img" aria-label="Führt"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z"/></svg>`;
   var ONLINE_STORAGE_KEY = "fraktionen-online-session-v1";
   var $ = (selector) => document.querySelector(selector);
@@ -3616,7 +3764,9 @@ Zugangscode: ${code}`;
   var sending = null;
   var connected = true;
   var shownBids = [];
-  var shownTrick = /* @__PURE__ */ new Set();
+  var shownTrick = null;
+  var turnEnds = null;
+  var turnTimer = null;
   var onlineRoom = null;
   var stopWatchingRoom = null;
   var stopWatchingOpenRooms = null;
@@ -3720,6 +3870,7 @@ Zugangscode: ${code}`;
     renderHand();
     renderAction();
     renderStatus();
+    renderTimer();
   }
   async function showOpenRooms() {
     hideOpenRooms();
@@ -3854,6 +4005,7 @@ Zugangscode: ${code}`;
       return;
     }
     game = view.game;
+    turnEnds = game.timeLeft === null ? null : Date.now() + game.timeLeft;
     setupScreen.classList.add("hidden");
     gameScreen.classList.remove("hidden");
     render();
@@ -3895,6 +4047,9 @@ Zugangscode: ${code}`;
     lobbyPlayerCount = 0;
     wasOwner = null;
     game = null;
+    turnEnds = null;
+    renderTimer();
+    shownTrick = null;
     sending = null;
     connected = true;
     colorCard = null;
@@ -4089,6 +4244,22 @@ Zugangscode: ${code}`;
     info.textContent = parts.join(" ");
     info.classList.toggle("hidden", !parts.length);
   }
+  function renderTimer() {
+    clearTimeout(turnTimer);
+    const element = $("#turn-timer");
+    const visible = turnEnds !== null && connected;
+    element.classList.toggle("hidden", !visible);
+    if (!visible) return;
+    const left = Math.max(0, Math.min(TURN_MS, turnEnds - Date.now()));
+    element.style.setProperty("--left", String(left / TURN_MS));
+    element.classList.toggle("urgent", left <= 1e4);
+    element.querySelector("b").textContent = String(Math.ceil(left / 1e3));
+    if (left > 0) turnTimer = setTimeout(renderTimer, 200);
+    else if (isOwnTurn() && !sending) onlineRoom.reportIdle(game.turnId);
+  }
+  function announceAutoPlay({ card, playerIndex }) {
+    showToast(playerIndex === handIndex() ? `Zeit abgelaufen. ${card.name} wurde für dich gelegt.` : `Zeit abgelaufen. Für ${game.players[playerIndex].name} wurde ${card.name} gelegt.`);
+  }
   function toggleScores(open = !gameScreen.classList.contains("scores-open")) {
     gameScreen.classList.toggle("scores-open", open);
     $("#open-scores").setAttribute("aria-expanded", String(open));
@@ -4104,10 +4275,12 @@ Zugangscode: ${code}`;
     host.replaceChildren();
     const before = shownTrick;
     shownTrick = new Set(game.trick.map(({ card }) => card.id));
+    const late = game.trick.find((play) => play.auto && before && !before.has(play.card.id));
+    if (late) announceAutoPlay(late);
     host.style.setProperty("--count", String(game.trick.length));
     game.trick.forEach(({ card, playerIndex }, index) => {
       const wrapper = document.createElement("div");
-      wrapper.className = `played-card player-${playerIndex} ${before.has(card.id) ? "" : "is-new"}`;
+      wrapper.className = `played-card player-${playerIndex} ${before?.has(card.id) ? "" : "is-new"}`;
       wrapper.style.setProperty("--tilt", `${[-3, 2, -1, 3, -2, 1][index]}deg`);
       const player = document.createElement("span");
       player.className = "played-by";
@@ -4117,13 +4290,6 @@ Zugangscode: ${code}`;
       wrapper.append(createCard(card, "table-card"), player);
       host.append(wrapper);
     });
-  }
-  function sortHand(cards) {
-    const place = (card) => {
-      const faction = FACTIONS.findIndex((entry) => entry.id === card.faction);
-      return faction < 0 ? 1e3 + CARD_ORDER.indexOf(card.kind) : faction * 100 + card.value;
-    };
-    return [...cards].sort((a, b) => place(a) - place(b));
   }
   function renderHand() {
     const host = $("#hand-cards");
@@ -4310,7 +4476,7 @@ Zugangscode: ${code}`;
     render();
   }
   function playOnline(cardId, faction = null) {
-    sendMove("play", { cardId, faction });
+    sendMove("play", { cardId, faction, turn: game.turnId });
   }
   async function sendMove(action, payload) {
     if (sending) {
