@@ -856,6 +856,17 @@ body,
   font-weight: 700;
 }
 
+/* Neue Ansage: die Zahl springt kurz ins Auge */
+.avatar.new-bid .avatar-body b {
+  animation: bid-pop 900ms ease-out;
+}
+
+@keyframes bid-pop {
+  25% {
+    transform: scale(1.9);
+  }
+}
+
 .avatar.offline {
   filter: grayscale(0.8);
   opacity: 0.5;
@@ -894,16 +905,48 @@ body,
 
 .trump-display {
   position: absolute;
-  right: 6%;
+  right: 0;
+}
+
+/* Aufgedeckte Trumpfkarte */
+.trump {
+  --w: clamp(40px, calc(var(--a) * 0.76), 62px);
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 4px;
+}
+
+.trump small {
+  color: #c6d0d5;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.trump-card {
+  border-width: 3px;
+  border-color: var(--suit);
+}
+
+.card.trump-card.special .card-symbol {
+  font-size: calc(var(--w) * 0.4);
+}
+
+.trump-card .card-symbol i {
+  margin-left: 0.08em;
+  font-style: normal;
+}
+
+.trump-symbol {
   color: var(--suit);
-  font-size: clamp(30px, calc(var(--a) * 0.66), 52px);
+  font-size: calc(var(--w) * 0.9);
   line-height: 1;
 }
 
 .trick-cards {
   --w: clamp(48px, calc(var(--a) * 0.98), 82px);
   display: flex;
-  margin-right: 26px;
+  margin-right: calc(var(--a) * 0.6);
 }
 
 .played-card {
@@ -1076,12 +1119,6 @@ body,
   display: flex;
   align-items: center;
   gap: 14px;
-}
-
-.bid-trump {
-  color: var(--suit);
-  font-size: 38px;
-  line-height: 1;
 }
 
 [data-phase="roundEnd"] .table-surface,
@@ -1311,6 +1348,11 @@ body,
 
 .status-line.own-turn {
   color: var(--ink);
+  font-weight: 700;
+}
+
+.status-line.offline {
+  color: #f4b9a7;
   font-weight: 700;
 }
 
@@ -1603,18 +1645,35 @@ body,
     padding: 0 14px;
   }
 
-  .bid-choices {
+  .bid-action .bid-choices {
     gap: 5px;
   }
 
-  .bid-choice {
-    width: 42px;
-    height: 42px;
+  .bid-action .bid-choice {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bid-confirm .trump {
+    --w: 38px;
+  }
+
+  .bid-confirm .trump small {
+    display: none;
   }
 
   .own-row {
     min-height: 50px;
     padding: 0 10px;
+  }
+
+  /* Beim eigenen Ansagen bekommt die Auswahl die ganze Höhe, sonst läge der Knopf teils unter der Zeile. */
+  .game-screen:has(#action-area .bid-action) .own-row {
+    margin-top: -50px;
+  }
+
+  .game-screen:has(#action-area .bid-action) .status-line {
+    visibility: hidden;
   }
 
   .own-tricks,
@@ -1631,6 +1690,14 @@ body,
 
   .bid-action {
     gap: 8px;
+  }
+
+  .bid-confirm .trump {
+    --w: 38px;
+  }
+
+  .bid-confirm .trump small {
+    display: none;
   }
 
   .bid-choice {
@@ -1717,7 +1784,7 @@ body,
           <div id="avatars" class="avatars"></div>
           <div class="table-surface">
             <div id="trick-cards" class="trick-cards" aria-live="polite"></div>
-            <div id="trump-display" class="trump-display" role="img"></div>
+            <div id="trump-display" class="trump-display"></div>
           </div>
           <section id="action-area" class="action-area"></section>
           <p id="card-info" class="card-info hidden" role="status"></p>
@@ -1852,6 +1919,8 @@ body,
       ...state,
       players,
       trump,
+      trumpCard: trumpCard ?? null,
+      // Aufgedeckt und damit nicht im Spiel. Fehlt nur, wenn alle Karten verteilt sind.
       phase: "bidding",
       bidIndex: state.starter,
       // Wer die erste Karte spielt, sagt auch zuerst an.
@@ -1884,11 +1953,6 @@ body,
     state.turn = state.starter;
     state.nextLeader = state.starter;
     return state;
-  }
-  function hasBid(state, playerIndex) {
-    const count = state.players.length;
-    const place = (index) => (index - state.starter + count) % count;
-    return state.phase !== "bidding" || place(playerIndex) < place(state.bidIndex);
   }
   function leadFaction(trick) {
     return trick.find(({ card }) => card.faction)?.card.faction ?? null;
@@ -2065,7 +2129,7 @@ body,
         { id: "hain", name: "Hain", symbol: "✿", color: "grove" },
         { id: "sturm", name: "Sturm", symbol: "✦", color: "gale" }
       ];
-      RULES_VERSION = 2;
+      RULES_VERSION = 3;
       SPECIAL_TYPES = [
         {
           id: "overlord",
@@ -2477,6 +2541,19 @@ body,
       throw new Error("Diese Spielaktion ist unbekannt.");
     }
   }
+  function answerRequest(room, playerKey, { id, action, payload }, perform) {
+    const last = room.players[findPlayer(room, playerKey)]?.lastRequest;
+    if (last && last.id === id) return last.error;
+    let error;
+    try {
+      perform(playerKey, action, payload ?? {});
+    } catch (reason) {
+      error = reason.message || "Dieser Spielzug ist nicht erlaubt.";
+    }
+    const player = room.players[findPlayer(room, playerKey)];
+    if (player) player.lastRequest = { id, error };
+    return error;
+  }
   function viewFor(room, playerKey, isConnected = () => true) {
     const playerIndex = findPlayer(room, playerKey);
     const base = { code: room.code, playerIndex, owner: playerKey === room.ownerKey };
@@ -2494,7 +2571,6 @@ body,
       };
     }
     const state = room.game;
-    const bidding = state.phase === "bidding";
     const received = state.phase === "trickResult" ? state.received?.[playerIndex] : null;
     return {
       ...base,
@@ -2506,6 +2582,7 @@ body,
         turn: state.turn,
         bidIndex: state.bidIndex,
         trump: state.trump,
+        trumpCard: state.trumpCard?.id ?? null,
         nextLeader: state.nextLeader,
         message: received ? `Du bekommst ${getCard(received.cardId).name} von ${state.players[received.from].name}.` : state.message,
         direction: state.direction,
@@ -2519,7 +2596,7 @@ body,
           name: player.name,
           score: player.score,
           tricks: player.tricks,
-          bid: bidding && index !== playerIndex ? null : player.bid,
+          bid: player.bid,
           cardsLeft: player.hand.length,
           hand: index === playerIndex ? player.hand.map((card) => card.id) : [],
           connected: isConnected(room.players[index].key)
@@ -2717,12 +2794,8 @@ body,
           send(conn, { type: "welcome" });
           publish();
         } else if (message.type === "request" && playerKey && connections.get(playerKey) === conn) {
-          let error;
-          try {
-            perform(playerKey, message.action, message.payload ?? {});
-          } catch (reason) {
-            error = reason.message || "Dieser Spielzug ist nicht erlaubt.";
-          }
+          const error = answerRequest(room, playerKey, message, perform);
+          save();
           send(conn, { type: "response", id: message.id, error });
         } else if (message.type === "leave" && playerKey) {
           leaveRoom(room, playerKey);
@@ -2751,7 +2824,7 @@ body,
     let lastView = null;
     let onUpdate = null;
     let onError = null;
-    let requestId = 0;
+    let onConnection = null;
     let offered = null;
     let hosting = null;
     let moving = false;
@@ -2759,23 +2832,25 @@ body,
       code,
       playerIndex: -1,
       owner: false,
-      watch(update, error) {
+      watch(update, error, connection) {
         onUpdate = update;
         onError = error;
+        onConnection = connection;
         if (lastView) onUpdate(lastView);
         return () => {
           onUpdate = null;
           onError = null;
+          onConnection = null;
         };
       },
       start: () => handle.act("start"),
       act(action, payload = {}) {
         if (hosting) return hosting.act(action, payload);
-        if (!session) return Promise.reject(new Error("Die Verbindung zum Host ist unterbrochen."));
+        if (closed) return Promise.reject(new Error("Du bist nicht mehr in diesem Raum."));
         return new Promise((resolve, reject) => {
-          requestId += 1;
-          pending.set(requestId, { resolve, reject });
-          send(session.conn, { type: "request", id: requestId, action, payload });
+          const id = randomKey();
+          pending.set(id, { action, payload, resolve, reject });
+          if (session) transmit(id);
         });
       },
       leave() {
@@ -2792,9 +2867,18 @@ body,
         setTimeout(() => last?.peer.destroy(), 500);
       }
     };
+    function transmit(id) {
+      const used = session;
+      const { action, payload } = pending.get(id);
+      send(used.conn, { type: "request", id, action, payload });
+      setTimeout(() => {
+        if (pending.has(id) && session === used) used.end();
+      }, ANSWER_MS);
+    }
     function finish(message) {
       if (closed) return;
       closed = true;
+      rejectPending(message);
       seat.release?.();
       session?.peer.destroy();
       const error = new Error(message);
@@ -2838,7 +2922,6 @@ body,
       offered = null;
       moving = true;
       session = null;
-      rejectPending();
       try {
         const release = await holdLock(`fraktionen-host-${code}`);
         let peer;
@@ -2856,24 +2939,32 @@ body,
         last?.peer.destroy();
       }
       if (closed) hosting.leave();
-      else hosting.watch(showView);
+      else {
+        hosting.watch(showView);
+        for (const { action, payload, resolve, reject } of pending.values()) hosting.act(action, payload).then(resolve, reject);
+        pending.clear();
+      }
     }
-    function rejectPending() {
-      for (const request of pending.values()) request.reject(new Error("Die Verbindung zum Host wurde unterbrochen."));
+    function rejectPending(message) {
+      for (const request of pending.values()) request.reject(new Error(message));
       pending.clear();
     }
     async function onLost() {
       if (hosting || moving && !session) return;
       session = null;
-      rejectPending();
       if (closed) return;
-      if (!moving) onError?.(new Error("Verbindung zum Host verloren. Es wird neu verbunden …"));
       moving = false;
+      onConnection?.(false);
       while (!closed && !session) {
         try {
           const next = await openGuestSession({ code, name, seat, onMessage, onLost });
-          if (closed) next.peer.destroy();
-          else session = next;
+          if (closed) {
+            next.peer.destroy();
+            return;
+          }
+          session = next;
+          onConnection?.(true);
+          for (const id of pending.keys()) transmit(id);
         } catch (error) {
           if (error.rejected) finish(error.message);
           else await wait(RETRY_MS2);
@@ -2934,7 +3025,7 @@ body,
         } else if (message?.type === "welcome" && !welcomed) {
           welcomed = true;
           clearTimeout(timer);
-          resolve({ peer, conn });
+          resolve({ peer, conn, end });
         } else if (message?.type === "rejected" && !welcomed) {
           const error = new Error(String(message.message));
           error.rejected = true;
@@ -3116,6 +3207,7 @@ body,
         turn: int(game2.turn),
         bidIndex: int(game2.bidIndex),
         trump: text(game2.trump),
+        trumpCard: getCard(game2.trumpCard) ?? null,
         nextLeader: int(game2.nextLeader),
         message: text(game2.message),
         direction: game2.direction === -1 ? -1 : 1,
@@ -3145,7 +3237,7 @@ body,
       }
     };
   }
-  var import_meta, CODE_ALPHABET, PEER_PREFIX, HOSTED_KEY, SEATS_KEY, PING_MS, LOST_MS, CONNECT_TIMEOUT_MS, RETRY_MS2, HANDOVER_TIMEOUT_MS, PHASES, wait, peerJs;
+  var import_meta, CODE_ALPHABET, PEER_PREFIX, HOSTED_KEY, SEATS_KEY, PING_MS, LOST_MS, CONNECT_TIMEOUT_MS, RETRY_MS2, ANSWER_MS, HANDOVER_TIMEOUT_MS, PHASES, wait, peerJs;
   var init_online_client = __esm({
     "spiel/online-client.js"() {
       init_game();
@@ -3161,6 +3253,7 @@ body,
       LOST_MS = 14e3;
       CONNECT_TIMEOUT_MS = 15e3;
       RETRY_MS2 = 2500;
+      ANSWER_MS = 5e3;
       HANDOVER_TIMEOUT_MS = 3e3;
       PHASES = ["bidding", "playing", "adjustBid", "pass", "trickResult", "roundEnd", "gameEnd"];
       wait = (ms) => new Promise((resolve) => {
@@ -3520,6 +3613,9 @@ Zugangscode: ${code}`;
   var colorCard = null;
   var passChoice = null;
   var chosenBid = null;
+  var sending = null;
+  var connected = true;
+  var shownBids = [];
   var shownTrick = /* @__PURE__ */ new Set();
   var onlineRoom = null;
   var stopWatchingRoom = null;
@@ -3701,6 +3797,10 @@ Zugangscode: ${code}`;
         } else {
           showToast(friendlyOnlineError(error));
         }
+      }, (state) => {
+        connected = state;
+        if (game) render();
+        else if (!state) showToast("Verbindung zum Host verloren. Es wird neu verbunden …");
       });
       const newUrl = new URL(location.href);
       newUrl.searchParams.set("room", onlineRoom.code);
@@ -3795,6 +3895,8 @@ Zugangscode: ${code}`;
     lobbyPlayerCount = 0;
     wasOwner = null;
     game = null;
+    sending = null;
+    connected = true;
     colorCard = null;
     passChoice = null;
     sessionStorage.removeItem(ONLINE_STORAGE_KEY);
@@ -3880,12 +3982,24 @@ Zugangscode: ${code}`;
     }
   }
   function renderTrump() {
+    $("#trump-display").replaceChildren(createTrump());
+  }
+  function createTrump() {
     const faction = FACTIONS.find((entry) => entry.id === game.trump);
-    const trump = $("#trump-display");
-    trump.className = `trump-display ${faction.color}`;
-    trump.textContent = faction.symbol;
-    trump.title = `Trumpf: ${faction.name}`;
-    trump.setAttribute("aria-label", trump.title);
+    const card = game.trumpCard;
+    const element = document.createElement("div");
+    element.className = "trump";
+    element.setAttribute("role", "img");
+    if (card) {
+      const { className, html } = cardFace({ ...card, faction: faction.id });
+      element.innerHTML = `<small>Trumpf</small><span class="card trump-card ${className}">${html}</span>`;
+      element.title = `Trumpf: ${faction.name}. Aufgedeckt: ${card.name}, diese Karte hat niemand.`;
+    } else {
+      element.innerHTML = `<small>Trumpf</small><span class="trump-symbol ${faction.color}">${faction.symbol}</span>`;
+      element.title = `Trumpf: ${faction.name}`;
+    }
+    element.setAttribute("aria-label", element.title);
+    return element;
   }
   function isWaitedFor(index) {
     if (game.phase === "pass") return !game.passed[index];
@@ -3895,16 +4009,12 @@ Zugangscode: ${code}`;
     return game.history.length > 0 && player.score === Math.max(...game.players.map((entry) => entry.score));
   }
   function trickText(player, index) {
-    if (game.phase === "bidding") {
-      if (player.bid !== null && index === handIndex()) return `0/${player.bid}`;
-      return hasBid(game, index) ? "✓" : index === game.bidIndex ? "…" : "–";
-    }
+    if (player.bid === null) return index === game.bidIndex ? "…" : "–";
     return `${player.tricks}/${player.bid}`;
   }
   function trickLabel(player, index) {
-    if (game.phase === "bidding") {
-      return hasBid(game, index) ? "hat angesagt" : index === game.bidIndex ? "sagt gerade an" : "wartet auf die Ansage";
-    }
+    if (player.bid === null) return index === game.bidIndex ? "sagt gerade an" : "wartet auf die Ansage";
+    if (game.phase === "bidding") return `hat ${player.bid} angesagt`;
     return `${player.tricks} von ${player.bid} angesagten Stichen`;
   }
   function trickState(player) {
@@ -3917,6 +4027,9 @@ Zugangscode: ${code}`;
     const own = handIndex();
     const count = game.players.length - 1;
     const spacing = Math.min(0.7, 2 / (count - 1));
+    const bids = game.players.map((player) => `${game.round}:${player.bid ?? ""}`);
+    const before = shownBids;
+    shownBids = bids;
     for (let place = 0; place < count; place += 1) {
       const index = (own + 1 + place) % game.players.length;
       const player = game.players[index];
@@ -3924,6 +4037,7 @@ Zugangscode: ${code}`;
       seat.className = `avatar player-${index} ${trickState(player)}`;
       seat.classList.toggle("active", isWaitedFor(index));
       seat.classList.toggle("offline", player.connected === false);
+      seat.classList.toggle("new-bid", before[index] === `${game.round}:` && player.bid !== null);
       const side = (place - (count - 1) / 2) * spacing;
       seat.style.setProperty("--side", side.toFixed(3));
       seat.style.setProperty("--drop", (side * side).toFixed(3));
@@ -3962,6 +4076,9 @@ Zugangscode: ${code}`;
       pass: own ? `Wurmloch! Wähle eine Karte für ${game.players[nextPlayer(game, handIndex())].name}` : `Warte auf ${game.players.filter((_, index) => isWaitedFor(index)).map((player) => player.name).join(", ")}`,
       trickResult: game.message
     }[game.phase] ?? "";
+    if (sending) line.textContent = "Dein Zug wird gesendet …";
+    if (!connected) line.textContent = sending ? "Keine Verbindung. Dein Zug wird gleich gesendet …" : "Keine Verbindung. Es wird neu verbunden …";
+    line.classList.toggle("offline", !connected);
     const info = $("#card-info");
     const card = game.players[handIndex()]?.hand.find((entry) => entry.id === hand.raised());
     const parts = [];
@@ -4040,7 +4157,7 @@ Zugangscode: ${code}`;
   }
   function renderAction() {
     const oldBid = actionArea.querySelector(".bid-action");
-    const bidKey = game.phase === "bidding" && isOwnTurn() ? `${game.round}-${game.bidIndex}` : "";
+    const bidKey = game.phase === "bidding" && isOwnTurn() ? bidActionKey() : "";
     if (oldBid && bidKey && oldBid.dataset.key === bidKey) return;
     if (colorCard && actionArea.querySelector(".faction-choices")?.dataset.card === colorCard) return;
     actionArea.replaceChildren();
@@ -4054,7 +4171,7 @@ Zugangscode: ${code}`;
       renderBidAction();
     } else if (game.phase === "trickResult") {
       const button = makeButton("Weiter", "primary-button", () => {
-        onlineRoom.act("continue").catch((error) => showToast(friendlyOnlineError(error)));
+        sendMove("continue");
       });
       actionArea.append(button);
     } else if (game.phase === "adjustBid") {
@@ -4070,7 +4187,7 @@ Zugangscode: ${code}`;
         actionArea.append(waiting);
       } else {
         actionArea.append(makeButton("Nächste Runde", "primary-button", () => {
-          onlineRoom.act("next-round").catch((error) => showToast(friendlyOnlineError(error)));
+          sendMove("next-round");
         }));
       }
     } else if (game.phase === "gameEnd") {
@@ -4078,25 +4195,22 @@ Zugangscode: ${code}`;
       actionArea.append(makeButton("Raum verlassen", "primary-button", leaveOnlineRoom));
     }
   }
+  function bidActionKey() {
+    return `${game.round}-${game.bidIndex}-${Boolean(sending)}`;
+  }
   function renderBidAction() {
     const wrap = document.createElement("div");
     wrap.className = "bid-action";
-    wrap.dataset.key = `${game.round}-${game.bidIndex}`;
+    wrap.dataset.key = bidActionKey();
     const choices = document.createElement("div");
     choices.className = "bid-choices";
     choices.setAttribute("role", "group");
     choices.setAttribute("aria-label", "Anzahl der Stiche");
-    const bidText = () => chosenBid === null ? "Ansagen" : `${chosenBid} ${chosenBid === 1 ? "Stich" : "Stiche"} ansagen`;
-    const button = makeButton(bidText(), "primary-button", async () => {
-      const bid = chosenBid;
-      if (bid === null) return;
-      try {
-        await onlineRoom.act("bid", { bid });
-      } catch (error) {
-        showToast(friendlyOnlineError(error));
-      }
+    const bidText = () => sending ? "Wird gesendet …" : chosenBid === null ? "Ansagen" : `${chosenBid} ${chosenBid === 1 ? "Stich" : "Stiche"} ansagen`;
+    const button = makeButton(bidText(), "primary-button", () => {
+      if (chosenBid !== null) sendMove("bid", { bid: chosenBid });
     });
-    button.disabled = chosenBid === null;
+    button.disabled = chosenBid === null || Boolean(sending);
     for (let value = 0; value <= game.round; value += 1) {
       const choice = makeButton(String(value), "bid-choice", () => {
         chosenBid = value;
@@ -4104,18 +4218,13 @@ Zugangscode: ${code}`;
         button.textContent = bidText();
         button.disabled = false;
       });
+      choice.disabled = Boolean(sending);
       choice.setAttribute("aria-pressed", String(chosenBid === value));
       choices.append(choice);
     }
-    const faction = FACTIONS.find((entry) => entry.id === game.trump);
-    const trump = document.createElement("span");
-    trump.className = `bid-trump ${faction.color}`;
-    trump.textContent = faction.symbol;
-    trump.setAttribute("role", "img");
-    trump.setAttribute("aria-label", `Trumpf: ${faction.name}`);
     const confirm = document.createElement("div");
     confirm.className = "bid-confirm";
-    confirm.append(trump, button);
+    confirm.append(createTrump(), button);
     wrap.append(choices, confirm);
     actionArea.append(wrap);
   }
@@ -4135,13 +4244,7 @@ Zugangscode: ${code}`;
     const buttons = document.createElement("div");
     buttons.className = "adjust-choices";
     for (const bid of adjustedBidOptions(game)) {
-      buttons.append(makeButton(`${bid < player.bid ? "↓" : "↑"} Auf ${bid}`, "primary-button", async () => {
-        try {
-          await onlineRoom.act("adjust-bid", { bid });
-        } catch (error) {
-          showToast(friendlyOnlineError(error));
-        }
-      }));
+      buttons.append(makeButton(`${bid < player.bid ? "↓" : "↑"} Auf ${bid}`, "primary-button", () => sendMove("adjust-bid", { bid })));
     }
     wrap.append(buttons);
     actionArea.append(wrap);
@@ -4173,13 +4276,7 @@ Zugangscode: ${code}`;
   }
   function renderPassAction() {
     if (!passChoice) return;
-    const button = makeButton(`${getCard(passChoice).name} weitergeben`, "primary-button", async () => {
-      try {
-        await onlineRoom.act("pass", { cardId: passChoice });
-      } catch (error) {
-        showToast(friendlyOnlineError(error));
-      }
-    });
+    const button = makeButton(`${getCard(passChoice).name} weitergeben`, "primary-button", () => sendMove("pass", { cardId: passChoice }));
     actionArea.append(button);
   }
   function renderRoundSummary() {
@@ -4212,11 +4309,29 @@ Zugangscode: ${code}`;
     colorCard = cardId;
     render();
   }
-  async function playOnline(cardId, faction = null) {
+  function playOnline(cardId, faction = null) {
+    sendMove("play", { cardId, faction });
+  }
+  async function sendMove(action, payload) {
+    if (sending) {
+      showToast("Dein letzter Zug wird noch gesendet.");
+      return;
+    }
+    const move = { action };
+    sending = move;
+    const timer = setTimeout(() => {
+      if (sending === move) render();
+    }, 250);
     try {
-      await onlineRoom.act("play", { cardId, faction });
+      await onlineRoom.act(action, payload);
     } catch (error) {
-      showToast(friendlyOnlineError(error));
+      if (sending === move) showToast(friendlyOnlineError(error));
+    } finally {
+      clearTimeout(timer);
+      if (sending === move) {
+        sending = null;
+        render();
+      }
     }
   }
   function makeButton(text, className, onClick) {
