@@ -2,7 +2,7 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#101b29" />
     <meta
       name="description"
@@ -603,6 +603,40 @@ h1 span {
   }
 }
 
+/* Rundenzahl in der Lobby */
+.round-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.round-choice p {
+  display: grid;
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  text-align: center;
+}
+
+.round-choice small {
+  color: #9eacb4;
+  font-size: 12px;
+}
+
+.round-choice button {
+  width: 48px;
+  padding: 0;
+  font-size: 22px;
+}
+
+.round-choice button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 </style>
     <style>
 /* Anpassungen für Handys und die App. Lädt nach styles.css. */
@@ -709,13 +743,34 @@ body,
   }
 }
 
+/* Während der Partie steht die Seite fest: kein Scrollen, kein Zoom */
+html.in-game,
+.in-game body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.in-game .app-shell {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+}
+
+body {
+  touch-action: pan-x pan-y;
+}
+
 </style>
     <style>
 /* Spielansicht nach der Designvorlage, gleich für Handy und PC.
    --a ist die Breite einer Spielfigur, --w die Breite einer Karte. */
 
 .game-screen {
-  --a: clamp(50px, min(15.5vw, 9vh), 84px);
+  --a: clamp(44px, min(15.5vw, 9dvh), 84px);
   position: relative;
   display: flex;
   width: 100%;
@@ -723,6 +778,7 @@ body,
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
+  touch-action: none;
 }
 
 .player-0 { --player: #f0994a; }
@@ -856,6 +912,71 @@ body,
   font-weight: 700;
 }
 
+/* Wer den Stich gewonnen hat */
+.avatar.winner {
+  z-index: 4;
+  opacity: 1;
+  transform: translateX(-50%) rotate(calc(var(--side) * 14deg)) scale(1.14);
+}
+
+.avatar.winner .avatar-head,
+.avatar.winner .avatar-body,
+.own-tricks.winner {
+  box-shadow: 0 0 0 3px var(--night), 0 0 0 6px #f7cf57, 0 0 26px 8px rgba(247, 207, 87, 0.45);
+}
+
+.avatar.winner .avatar-name {
+  color: #f7cf57;
+  font-weight: 700;
+}
+
+.win-tag {
+  position: absolute;
+  z-index: 2;
+  top: 9%;
+  left: 50%;
+  padding: 2px 8px;
+  color: #2b2106;
+  border-radius: 10px;
+  background: #f7cf57;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  transform: translateX(-50%);
+}
+
+.own-tricks .win-tag {
+  top: -14px;
+}
+
+.played-card.winner {
+  z-index: 2;
+  transform: translateY(-8px) scale(1.1);
+}
+
+.played-card.winner .card {
+  box-shadow: 0 0 0 3px #f7cf57, 0 0 22px 4px rgba(247, 207, 87, 0.45);
+}
+
+.trick-cards:has(.winner) .played-card:not(.winner) .card {
+  filter: brightness(0.72);
+}
+
+[data-phase="port"] .trick-cards .played-card .card {
+  filter: none;
+}
+
+.table-card.takeable {
+  cursor: pointer;
+  border-color: var(--mint);
+}
+
+.card.table-card.takeable.chosen {
+  box-shadow: 0 0 0 4px var(--mint);
+}
+
 /* Neue Ansage: die Zahl springt kurz ins Auge */
 .avatar.new-bid .avatar-body b {
   animation: bid-pop 900ms ease-out;
@@ -928,13 +1049,27 @@ body,
   border-color: var(--suit);
 }
 
-.card.trump-card.special .card-symbol {
-  font-size: calc(var(--w) * 0.4);
+.trump-stack {
+  position: relative;
 }
 
-.trump-card .card-symbol i {
-  margin-left: 0.08em;
+/* Trumpffarbe an einer farblosen Karte */
+.trump-badge {
+  position: absolute;
+  right: -9px;
+  bottom: -7px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  color: var(--suit, #c3ced4);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--night);
+  font-size: 15px;
   font-style: normal;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .trump-symbol {
@@ -966,6 +1101,8 @@ body,
 }
 
 .played-by {
+  position: relative;
+  z-index: 1;
   display: grid;
   width: 22px;
   height: 22px;
@@ -1044,22 +1181,25 @@ body,
   padding-left: calc(var(--w) * 0.1);
 }
 
-.special-overlord {
-  --suit: #f4cf77;
+/* Farblose Karten haben alle denselben grauen Rahmen. */
+.special:not(.flame, .tide, .grove, .gale) {
+  --suit: #aebbc4;
 }
 
-.special-kitten {
-  --suit: #ffb3d1;
+.card.special-blackhole {
+  color: #f4f7f8;
+  border-color: #77838c;
+  background: #000;
 }
 
-.special-blackhole {
-  --suit: #cc9bdf;
+/* Schwarze Scheibe mit hellem Rand */
+.special-blackhole .card-symbol {
+  color: #000;
+  text-shadow: 0 0 2px #fff, 0 0 5px #fff, 0 0 14px #9fb4c4;
 }
 
-.special-sphere,
-.special-reverse,
-.special-wormhole {
-  --suit: #dfe8ec;
+.special-darkmatter .card-symbol {
+  filter: drop-shadow(0 0 2px #dfe8ec) brightness(1.3);
 }
 
 /* Auswahl in der Mitte: Ansage, Farbe, Wertung */
@@ -1077,11 +1217,14 @@ body,
   justify-content: safe center;
   gap: 12px;
   overflow-y: auto;
+  touch-action: pan-y;
   padding: 4px 8px;
 }
 
 .action-area:empty,
 [data-phase="playing"] .action-area,
+[data-phase="port"] .action-area,
+[data-phase="trade"] .action-area,
 [data-phase="pass"] .action-area,
 [data-phase="adjustBid"] .action-area,
 [data-phase="trickResult"] .action-area {
@@ -1089,11 +1232,13 @@ body,
 }
 
 /* Knöpfe am unteren Tischrand, der Stich rückt dafür nach oben. */
-.arena:has(.action-area > .primary-button, .adjust-choices, .faction-choices) .trick-cards {
+.arena:has(.action-area > .primary-button, .adjust-choices, .faction-choices, .swap-choices) .trick-cards {
   margin-bottom: 44px;
 }
 
 [data-phase="playing"] .action-area,
+[data-phase="port"] .action-area,
+[data-phase="trade"] .action-area,
 [data-phase="pass"] .action-area,
 [data-phase="adjustBid"] .action-area,
 [data-phase="trickResult"] .action-area {
@@ -1113,6 +1258,15 @@ body,
 /* Beim Ansagen steht der Trumpf neben dem Knopf, sonst läge die Auswahl darüber. */
 .arena:has(.action-area .bid-action) .trump-display {
   display: none;
+}
+
+.bid-confirm .trump-badge {
+  bottom: 0;
+}
+
+/* Zum Tauschen werden nur Namen gebraucht, der Stich macht dafür Platz. */
+.arena:has(.trade-person) :is(.trick-cards, .trump-display) {
+  visibility: hidden;
 }
 
 .bid-confirm {
@@ -1153,6 +1307,23 @@ body,
   cursor: pointer;
   font-size: 19px;
   font-weight: 700;
+}
+
+.bid-choice.blocked {
+  opacity: 0.35;
+  cursor: default;
+  text-decoration: line-through;
+}
+
+.bid-choices.many {
+  max-width: 372px;
+  gap: 5px;
+}
+
+.bid-choices.many .bid-choice {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
 }
 
 .bid-choice[aria-pressed="true"] {
@@ -1204,6 +1375,47 @@ body,
   cursor: pointer;
   font-size: 24px;
   line-height: 1;
+}
+
+.trump-choice {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.swap-choices {
+  display: flex;
+  max-width: 420px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.swap-choices .secondary-button {
+  min-height: 40px;
+  background: #213343;
+}
+
+.swap-choices button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.trade-person {
+  max-width: 124px;
+  min-height: 40px;
+  overflow: hidden;
+  padding: 0 14px;
+  color: #14202b;
+  border: 0;
+  border-radius: 20px;
+  background: var(--player);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .adjust-choices {
@@ -1346,6 +1558,10 @@ body,
   text-align: center;
 }
 
+.status-line.long {
+  font-size: 12px;
+}
+
 .status-line.own-turn {
   color: var(--ink);
   font-weight: 700;
@@ -1390,6 +1606,7 @@ body,
 }
 
 .own-tricks {
+  position: relative;
   display: grid;
   min-width: 70px;
   height: 52px;
@@ -1472,6 +1689,7 @@ body,
   max-width: 440px;
   max-height: calc(100% - 24px);
   overflow-y: auto;
+  touch-action: pan-y;
   margin: 0 auto;
   padding: 18px;
   transform: translateY(-16px);
@@ -1551,6 +1769,7 @@ body,
   max-width: none;
   max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
   overflow-y: auto;
+  touch-action: pan-y;
   overscroll-behavior: contain;
   padding: 0;
   color: var(--ink);
@@ -1739,6 +1958,86 @@ body,
   }
 }
 
+/* Lange Partien auf kleinen Bildschirmen: Die Ansage braucht den Platz bis zur Punktezeile. */
+@media (min-height: 481px) and (max-width: 480px) {
+  .game-screen:has(.bid-choices.many) .own-row {
+    margin-top: -56px;
+  }
+
+  .game-screen:has(.bid-choices.many) .status-line {
+    visibility: hidden;
+  }
+
+  .bid-choices.many {
+    gap: 4px;
+  }
+
+  .bid-choices.many .bid-choice {
+    width: 33px;
+    height: 33px;
+  }
+}
+
+@media (max-height: 480px) {
+  .bid-choices.many {
+    max-width: 408px;
+    gap: 4px;
+  }
+
+  .bid-action .bid-choices.many .bid-choice {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-height: 480px) {
+  .trump-choice {
+    display: flex;
+  }
+
+  .trump-choice .faction-choice {
+    width: 44px;
+    height: 44px;
+  }
+
+  .swap-choices {
+    max-width: none;
+    flex-wrap: nowrap;
+  }
+
+  .trade-person {
+    max-width: 92px;
+    padding: 0 10px;
+  }
+}
+
+@media (min-height: 481px) and (max-height: 600px) and (max-width: 480px) {
+  .bid-choices:not(.many) {
+    gap: 5px;
+  }
+
+  .bid-choices:not(.many) .bid-choice {
+    width: 37px;
+    height: 37px;
+  }
+}
+
+@media (min-height: 481px) and (max-height: 600px) and (max-width: 480px) {
+  .bid-action:has(.many) {
+    gap: 4px;
+  }
+
+  .bid-choices.many {
+    gap: 3px;
+  }
+
+  .bid-choices.many .bid-choice {
+    width: 29px;
+    height: 29px;
+    font-size: 15px;
+  }
+}
+
 </style>
     
   </head>
@@ -1777,7 +2076,7 @@ body,
           <div id="open-rooms" class="open-rooms with-open-rooms" aria-live="polite"></div>
           <p id="online-status" class="online-status" role="status"></p>
           <p id="online-error" class="online-error hidden" role="alert"></p>
-          <p class="fine-print">3 bis 6 Personen · 10 Runden<br />Wer den Raum erstellt, muss das Spiel geöffnet lassen.</p>
+          <p class="fine-print">3 bis 6 Personen · Rundenzahl wählst du im Raum<br />Wer den Raum erstellt, muss das Spiel geöffnet lassen.</p>
         </section>
 
         <section id="online-lobby" class="online-lobby hidden">
@@ -1791,6 +2090,11 @@ body,
           <button id="share-invite" class="secondary-button online-wide" type="button">Link verschicken</button>
           <p id="lobby-message" class="lobby-message">Warte auf Mitspielende …</p>
           <div id="lobby-players" class="lobby-players"></div>
+          <div class="round-choice">
+            <button id="fewer-rounds" class="secondary-button" type="button" aria-label="Weniger Runden">−</button>
+            <p aria-live="polite"><b id="round-count"></b><small id="round-limit"></small></p>
+            <button id="more-rounds" class="secondary-button" type="button" aria-label="Mehr Runden">+</button>
+          </div>
           <button id="start-online-game" class="primary-button online-wide" type="button">Spiel starten</button>
           <button class="text-button open-guide" type="button">Alle Karten und Regeln</button>
           <p class="fine-print">Mindestens 3 und höchstens 6 Personen</p>
@@ -1905,7 +2209,10 @@ body,
     }
     return true;
   }
-  function createGame(playerNames) {
+  function maxRounds(playerCount) {
+    return Math.floor(CARD_DEFINITIONS.length / playerCount);
+  }
+  function createGame(playerNames, { rounds = DEFAULT_ROUNDS } = {}) {
     const names = playerNames.map((name) => name.trim()).filter(Boolean);
     if (names.length < 3 || names.length > 6) {
       throw new Error("Ein Spiel braucht 3 bis 6 Personen.");
@@ -1913,7 +2220,11 @@ body,
     if (new Set(names.map((name) => name.toLocaleLowerCase("de"))).size !== names.length) {
       throw new Error("Bitte verwende unterschiedliche Namen.");
     }
+    if (!Number.isInteger(rounds) || rounds < 1 || rounds > maxRounds(names.length)) {
+      throw new Error(`Mit ${names.length} Personen sind 1 bis ${maxRounds(names.length)} Runden möglich.`);
+    }
     return startRound({
+      rounds,
       players: names.map((name, index) => ({
         id: index,
         name,
@@ -1949,14 +2260,17 @@ body,
     for (let cardIndex = 0; cardIndex < state.round; cardIndex += 1) {
       for (const player of players) player.hand.push(deck.pop());
     }
-    const trumpCard = deck.pop();
-    const trump = trumpCard?.faction ? trumpCard.faction : FACTIONS[Math.floor(Math.random() * FACTIONS.length)].id;
-    return {
+    const next = {
       ...state,
       players,
-      trump,
-      trumpCard: trumpCard ?? null,
+      deck,
+      // Verdeckter Reststapel. Er darf in keiner Ansicht stehen.
+      trump: null,
+      // null heißt: kein Trumpf, dann sticht nur die angespielte Farbe.
+      trumpCard: null,
       // Aufgedeckt und damit nicht im Spiel. Fehlt nur, wenn alle Karten verteilt sind.
+      trumpChoice: null,
+      // Wer gerade die Trumpffarbe bestimmt
       phase: "bidding",
       bidIndex: state.starter,
       // Wer die erste Karte spielt, sagt auch zuerst an.
@@ -1966,18 +2280,75 @@ body,
       rules: RULES_VERSION,
       direction: 1,
       // 1 = im Uhrzeigersinn, -1 nach einer Reverse-Karte. Gilt nur für diese Runde.
+      pendingPort: null,
+      pendingTrade: null,
       pendingPass: false,
       passCards: null,
       received: null,
       activeAdjust: null,
+      activeSwap: null,
+      lastWinner: null,
       message: ""
     };
+    revealTrump(next);
+    swapTreasure(next);
+    if (next.trumpChoice) next.phase = "chooseTrump";
+    return next;
+  }
+  function revealTrump(state) {
+    const card = state.deck.pop() ?? null;
+    state.trumpCard = card;
+    state.trumpChoice = null;
+    state.trump = null;
+    if (card?.kind === "overlord") {
+      const count = state.players.length;
+      state.trumpChoice = { playerIndex: (state.starter + count - 1) % count, reason: "overlord", cardId: null };
+    } else if (card && card.kind !== "kitten") {
+      state.trump = card.faction ?? FACTIONS[Math.floor(Math.random() * FACTIONS.length)].id;
+    }
+  }
+  function swapTreasure(state) {
+    const playerIndex = state.players.findIndex((player2) => player2.hand.some((card) => card.kind === "treasure"));
+    if (playerIndex < 0) return;
+    const player = state.players[playerIndex];
+    const swapped = state.trumpCard;
+    if (swapped) {
+      state.trumpCard = player.hand.find((card) => card.kind === "treasure");
+      player.hand = player.hand.map((card) => card.kind === "treasure" ? swapped : card);
+    }
+    state.trump = null;
+    state.trumpChoice = { playerIndex, reason: "treasure", cardId: swapped?.id ?? null };
+  }
+  function chooseTrump(state, playerIndex, faction) {
+    if (state.phase !== "chooseTrump" || state.trumpChoice?.playerIndex !== playerIndex) {
+      throw new Error("Du kannst den Trumpf gerade nicht bestimmen.");
+    }
+    const none = faction === null && state.trumpChoice.reason === "overlord";
+    if (!none && !FACTIONS.some((entry) => entry.id === faction)) throw new Error("Wähle eine Trumpffarbe.");
+    state.trump = faction;
+    state.trumpChoice = null;
+    if (state.players.some((player) => player.bid === null)) state.phase = "bidding";
+    else {
+      state.phase = "playing";
+      advanceTrick(state);
+    }
+    return state;
+  }
+  function forbiddenBid(state) {
+    if (state.round < STRICT_BIDS_FROM) return null;
+    const others = state.players.filter((_, index) => index !== state.bidIndex);
+    if (others.some((player) => player.bid === null)) return null;
+    const rest = state.round - others.reduce((sum, player) => sum + player.bid, 0);
+    return rest >= 0 ? rest : null;
   }
   function submitBid(state, bid) {
     if (state.phase !== "bidding") throw new Error("Vorhersagen sind gerade nicht möglich.");
     const player = state.players[state.bidIndex];
     if (!Number.isInteger(bid) || bid < 0 || bid > player.hand.length) {
       throw new Error(`Die Vorhersage muss zwischen 0 und ${player.hand.length} liegen.`);
+    }
+    if (bid === forbiddenBid(state)) {
+      throw new Error(`Alle Ansagen zusammen dürfen nicht ${state.round} ergeben. Wähle eine andere Zahl als ${bid}.`);
     }
     player.bid = bid;
     const next = (state.bidIndex + 1) % state.players.length;
@@ -2018,12 +2389,23 @@ body,
     if (!card.choosesFaction) return { cardId: card.id, faction: null };
     const lead = leadFaction(state.trick);
     const harmless = FACTIONS.find(({ id }) => id !== state.trump && id !== lead).id;
-    return { cardId: card.id, faction: full ? harmless : state.trump };
+    return { cardId: card.id, faction: full ? harmless : state.trump ?? lead ?? FACTIONS[0].id };
   }
   function asPlayed(card, faction) {
     if (!card?.choosesFaction) return card;
     if (!FACTIONS.some((entry) => entry.id === faction)) throw new Error(`Wähle eine Farbe für die Karte ${card.name}.`);
     return { ...card, faction };
+  }
+  function asCopy(card, original, trump) {
+    if (!original) return { ...card, rank: "kitten" };
+    const colored = original.kind === "number" || original.choosesFaction;
+    return {
+      ...card,
+      copied: original.id,
+      rank: colored ? "number" : original.kind,
+      value: original.value,
+      faction: colored ? original.faction ?? trump : null
+    };
   }
   function playCard(state, playerIndex, cardId, faction = null) {
     if (state.phase !== "playing") throw new Error("Es kann gerade keine Karte ausgespielt werden.");
@@ -2034,14 +2416,20 @@ body,
     if (!playableCardIds(state, playerIndex).includes(cardId)) {
       throw new Error(`Du musst ${factionName(leadFaction(state.trick))} bedienen.`);
     }
-    state.trick.push({ card: asPlayed(card, faction), playerIndex });
-    player.hand = player.hand.filter((entry) => entry !== card);
-    if (state.trick.length < state.players.length) {
-      state.turn = nextPlayer(state, playerIndex);
-      return state;
+    let played = asPlayed(card, faction);
+    if (card.kind === "copycat") {
+      if (state.trumpCard?.kind === "treasure") revealTrump(state);
+      played = asCopy(card, state.trumpCard, state.trump);
     }
-    resolveTrick(state);
+    state.trick.push({ card: played, playerIndex });
+    player.hand = player.hand.filter((entry) => entry !== card);
+    if (state.trumpChoice) state.phase = "chooseTrump";
+    else advanceTrick(state);
     return state;
+  }
+  function advanceTrick(state) {
+    if (state.trick.length < state.players.length) state.turn = nextPlayer(state, state.turn);
+    else resolveTrick(state);
   }
   function nextPlayer(state, playerIndex) {
     const count = state.players.length;
@@ -2066,15 +2454,21 @@ body,
       state.message += " Die Reihenfolge ist jetzt umgekehrt.";
     }
     if (count("sphere")) state.activeAdjust = { playerIndex: winner.playerIndex };
+    const playedBy = (kind) => state.trick.find(({ card }) => card.kind === kind)?.playerIndex ?? null;
+    state.pendingPort = playedBy("port");
+    state.pendingTrade = playedBy("trader");
     state.pendingPass = count("wormhole") > 0;
     settleTrick(state);
   }
   function findWinner(trick, trump) {
-    const overlord = trick.find(({ card }) => card.kind === "overlord");
+    const first = (...ranks) => trick.find(({ card }) => ranks.includes(card.rank ?? card.kind));
+    const horizon = first("horizon");
+    if (horizon) return first("darkmatter") ?? horizon;
+    const overlord = first("overlord");
     if (overlord) return overlord;
     const lead = leadFaction(trick);
-    if (!lead) return trick.find(({ card }) => card.kind === "kitten");
-    const trumpPlays = trick.filter(({ card }) => card.faction === trump);
+    if (!lead) return WEAK_RANKS.map((ranks) => first(...ranks)).find(Boolean);
+    const trumpPlays = trick.filter(({ card }) => card.faction === trump && trump);
     const candidates = trumpPlays.length ? trumpPlays : trick.filter(({ card }) => card.faction === lead);
     return candidates.reduce((best, play) => play.card.value > best.card.value ? play : best);
   }
@@ -2083,15 +2477,72 @@ body,
       state.phase = "adjustBid";
       return;
     }
-    const roundOver = state.players.every((player) => player.hand.length === 0);
+    const roundOver = isRoundOver(state);
+    if (state.pendingPort !== null && !roundOver) {
+      state.activeSwap = { playerIndex: state.pendingPort };
+      state.pendingPort = null;
+      state.phase = "port";
+      return;
+    }
+    if (state.pendingTrade !== null && !roundOver) {
+      state.activeSwap = { playerIndex: state.pendingTrade };
+      state.pendingTrade = null;
+      state.phase = "trade";
+      return;
+    }
     if (state.pendingPass && !roundOver) {
       state.pendingPass = false;
       state.passCards = state.players.map(() => null);
       state.phase = "pass";
       return;
     }
-    if (roundOver) finishRound(state);
-    else state.phase = "trickResult";
+    state.phase = "trickResult";
+  }
+  function isRoundOver(state) {
+    return state.players.every((player) => player.hand.length === 0);
+  }
+  function readSwap(state, phase, playerIndex) {
+    if (state.phase !== phase || state.activeSwap?.playerIndex !== playerIndex) throw new Error("Du kannst gerade keine Karte tauschen.");
+  }
+  function replaceInHand(player, cardId, replacement) {
+    const card = player.hand.find((entry) => entry.id === cardId);
+    if (!card) throw new Error("Diese Karte hast du nicht auf der Hand.");
+    player.hand = player.hand.map((entry) => entry === card ? replacement : entry);
+    return card;
+  }
+  function noteReceived(state, to, cardId, from) {
+    state.received ??= state.players.map(() => []);
+    state.received[to].push({ cardId, from });
+  }
+  function swapWithTrick(state, playerIndex, cardId = null, takeId = null) {
+    readSwap(state, "port", playerIndex);
+    if (cardId !== null) {
+      const play = state.trick.find(({ card }) => card.id === takeId && card.kind !== "port");
+      if (!play) throw new Error("Wähle eine andere Karte aus dem Stich.");
+      const taken = { ...getCard(takeId) };
+      play.card = replaceInHand(state.players[playerIndex], cardId, taken);
+      state.message += ` ${state.players[playerIndex].name} nimmt ${taken.name}.`;
+    }
+    state.activeSwap = null;
+    settleTrick(state);
+    return state;
+  }
+  function tradeCard(state, playerIndex, cardId = null, target = null) {
+    readSwap(state, "trade", playerIndex);
+    if (cardId !== null) {
+      const other = Number.isInteger(target) && target !== playerIndex ? state.players[target] : null;
+      if (!other) throw new Error("Wähle eine andere Person zum Tauschen.");
+      const player = state.players[playerIndex];
+      const wanted = other.hand[Math.floor(Math.random() * other.hand.length)];
+      const given = replaceInHand(player, cardId, wanted);
+      replaceInHand(other, wanted.id, given);
+      noteReceived(state, playerIndex, wanted.id, target);
+      noteReceived(state, target, given.id, playerIndex);
+      state.message += ` ${player.name} tauscht mit ${other.name}.`;
+    }
+    state.activeSwap = null;
+    settleTrick(state);
+    return state;
   }
   function passCard(state, playerIndex, cardId) {
     if (state.phase !== "pass") throw new Error("Gerade wird keine Karte weitergegeben.");
@@ -2104,11 +2555,10 @@ body,
       player.hand = player.hand.filter((entry) => entry !== card);
       return card;
     });
-    state.received = [];
     given.forEach((card, from) => {
       const to = nextPlayer(state, from);
       state.players[to].hand.push(card);
-      state.received[to] = { cardId: card.id, from };
+      noteReceived(state, to, card.id, from);
     });
     state.passCards = null;
     settleTrick(state);
@@ -2148,15 +2598,20 @@ body,
         score: player.score
       }))
     });
-    state.phase = state.round === 10 ? "gameEnd" : "roundEnd";
+    state.phase = state.round >= state.rounds ? "gameEnd" : "roundEnd";
   }
   function continueAfterTrick(state) {
     if (state.phase !== "trickResult") throw new Error("Es gibt keinen Stich fortzusetzen.");
     state.trick = [];
     state.received = null;
+    state.lastWinner = null;
+    state.message = "";
+    if (isRoundOver(state)) {
+      finishRound(state);
+      return state;
+    }
     state.turn = state.nextLeader;
     state.phase = "playing";
-    state.message = "";
     return state;
   }
   function continueAfterRound(state) {
@@ -2172,12 +2627,12 @@ body,
     return CARD_DEFINITIONS.find((card) => card.id === cardId);
   }
   function getSpecialTypes() {
-    return SPECIAL_TYPES.map((card) => ({ value: null, ...card, choosesFaction: Boolean(card.value) }));
+    return SPECIAL_TYPES.map((card) => ({ value: null, choosesFaction: false, ...card }));
   }
   function getCardDefinitions() {
     return CARD_DEFINITIONS.map((card) => ({ ...card }));
   }
-  var FACTIONS, RULES_VERSION, SPECIAL_TYPES, CARD_DEFINITIONS, EFFECT_REGISTRY, CARD_ORDER;
+  var FACTIONS, RULES_VERSION, DEFAULT_ROUNDS, STRICT_BIDS_FROM, SPECIAL_TYPES, CARD_DEFINITIONS, EFFECT_REGISTRY, CARD_ORDER, WEAK_RANKS;
   var init_game = __esm({
     "spiel/game.js"() {
       FACTIONS = [
@@ -2186,7 +2641,9 @@ body,
         { id: "hain", name: "Hain", symbol: "✿", color: "grove" },
         { id: "sturm", name: "Sturm", symbol: "✦", color: "gale" }
       ];
-      RULES_VERSION = 4;
+      RULES_VERSION = 5;
+      DEFAULT_ROUNDS = 10;
+      STRICT_BIDS_FROM = 5;
       SPECIAL_TYPES = [
         {
           id: "overlord",
@@ -2194,7 +2651,7 @@ body,
           kind: "overlord",
           count: 4,
           symbol: "👑",
-          description: "Schlägt alle anderen Karten. Liegen mehrere im Stich, gewinnt der zuerst gelegte."
+          description: "Schlägt alle anderen Karten außer dem Ereignishorizont. Liegen mehrere im Stich, gewinnt der zuerst gelegte."
         },
         {
           id: "kaetzchen",
@@ -2202,14 +2659,14 @@ body,
           kind: "kitten",
           count: 4,
           symbol: "🐱",
-          description: "Verliert gegen alle anderen Karten. Liegen nur Kätzchen im Stich, gewinnt das zuerst gelegte."
+          description: "Verliert gegen alle Karten außer Weltraumhafen und Schwarzer Materie. Von mehreren Kätzchen zählt das zuerst gelegte."
         },
         {
           id: "schwarzes-loch",
           name: "Schwarzes Loch",
           kind: "blackhole",
           count: 1,
-          symbol: "◉",
+          symbol: "●",
           description: "Der Stich ist weg, niemand bekommt ihn. Wer ihn gewonnen hätte, beginnt den nächsten."
         },
         {
@@ -2218,6 +2675,7 @@ body,
           kind: "sphere",
           count: 1,
           value: 7.5,
+          choosesFaction: true,
           symbol: "🔮",
           description: "Wer den Stich bekommt, muss die eigene Ansage um 1 erhöhen oder senken."
         },
@@ -2227,6 +2685,7 @@ body,
           kind: "reverse",
           count: 1,
           value: 8.5,
+          choosesFaction: true,
           symbol: "🔄",
           description: "Nach dem Stich läuft die Spielreihenfolge bis zum Ende der Runde andersherum."
         },
@@ -2236,8 +2695,58 @@ body,
           kind: "wormhole",
           count: 1,
           value: 9.5,
+          choosesFaction: true,
           symbol: "🌀",
           description: "Nach dem Stich gibt jede Person eine Handkarte an die nächste in der Reihenfolge weiter."
+        },
+        {
+          id: "ereignishorizont",
+          name: "Ereignishorizont",
+          kind: "horizon",
+          count: 1,
+          symbol: "🌌",
+          description: "Schlägt alle Karten, auch den Overlord. Nur gegen die Schwarze Materie verliert er."
+        },
+        {
+          id: "schwarze-materie",
+          name: "Schwarze Materie",
+          kind: "darkmatter",
+          count: 1,
+          symbol: "🌑",
+          description: "Die schwächste Karte. Liegt aber der Ereignishorizont im Stich, gewinnt sie."
+        },
+        {
+          id: "schatzplanet",
+          name: "Schatzplanet",
+          kind: "treasure",
+          count: 1,
+          symbol: "💎",
+          description: "Wer ihn beim Austeilen bekommt, tauscht ihn sofort gegen die aufgedeckte Trumpfkarte und bestimmt die Trumpffarbe."
+        },
+        {
+          id: "nachahmer",
+          name: "Nachahmer",
+          kind: "copycat",
+          count: 1,
+          symbol: "🎭",
+          description: "Zählt mit Wert und Farbe der aufgedeckten Trumpfkarte. Liegt dort der Schatzplanet, wird zuerst ein neuer Trumpf aufgedeckt."
+        },
+        {
+          id: "weltraumhafen",
+          name: "Weltraumhafen",
+          kind: "port",
+          count: 1,
+          symbol: "🚀",
+          description: "Schwächer als das Kätzchen. Nach dem Stich darfst du eine Handkarte gegen eine andere Karte aus dem Stich tauschen."
+        },
+        {
+          id: "haendler",
+          name: "Händler",
+          kind: "trader",
+          count: 1,
+          value: 0.5,
+          symbol: "💰",
+          description: "Nach dem Stich darfst du eine Handkarte gegen eine zufällige Karte einer anderen Person tauschen."
         }
       ];
       CARD_DEFINITIONS = [
@@ -2259,7 +2768,7 @@ body,
             id: count > 1 ? `${card.id}-${index + 1}` : card.id,
             faction: null,
             // Bei Karten mit Wert kommt die Farbe erst beim Legen dazu.
-            choosesFaction: Boolean(card.value)
+            choosesFaction: card.choosesFaction === true
           }))
         )
       ];
@@ -2269,10 +2778,30 @@ body,
         blackhole: "trickResolution",
         sphere: "afterTrick",
         reverse: "afterTrick",
-        wormhole: "afterTrick"
+        wormhole: "afterTrick",
+        horizon: "trickResolution",
+        darkmatter: "trickResolution",
+        treasure: "beforeBidding",
+        copycat: "onPlay",
+        port: "afterTrick",
+        trader: "afterTrick"
       });
       validateCardDefinitions();
-      CARD_ORDER = ["sphere", "reverse", "wormhole", "blackhole", "overlord", "kitten"];
+      CARD_ORDER = [
+        "sphere",
+        "reverse",
+        "wormhole",
+        "copycat",
+        "trader",
+        "port",
+        "treasure",
+        "blackhole",
+        "darkmatter",
+        "horizon",
+        "overlord",
+        "kitten"
+      ];
+      WEAK_RANKS = [["trader"], ["kitten", "treasure"], ["port"], ["darkmatter"]];
     }
   });
 
@@ -2292,39 +2821,47 @@ body,
     let left = 0;
     let last = now();
     let paused = false;
+    let resting = false;
     return {
       /** Nach jeder Änderung am Raum aufrufen. Jeder neue Zug beginnt mit der vollen Zeit. */
       sync(game2, pause = false) {
-        const current = game2?.phase === "playing" ? turnId(game2) : null;
+        resting = game2?.phase === "trickResult";
+        const current = resting ? `stich-${turnId(game2)}` : game2?.phase === "playing" ? turnId(game2) : null;
         if (current !== turn) {
           turn = current;
-          left = TURN_MS;
+          left = resting ? TRICK_MS : TURN_MS;
           last = now();
         }
-        paused = pause;
+        paused = pause && !resting;
       },
       /** Restzeit für die Anzeige oder null, wenn gerade keine Uhr läuft. */
-      left: () => turn === null || paused ? null : Math.max(0, left),
+      left: () => turn === null || paused || resting ? null : Math.max(0, left),
       /**
        * Lässt die Zeit weiterlaufen. idle heißt: Es ist sicher, dass keine Karte mehr unterwegs ist.
        * Sonst wird nach Ablauf noch etwas gewartet, weil die Verbindung gestört sein könnte.
-       * Liefert "expired", wenn automatisch gespielt werden soll, und "resumed" nach einem Ruhezustand.
+       * Liefert "expired", wenn automatisch gespielt werden soll, "next", wenn der Stich
+       * abgeräumt werden soll, und "resumed" nach einem Ruhezustand.
        */
       tick(idle) {
         const passed = now() - last;
         last = now();
         if (turn === null || paused) return null;
+        if (resting) {
+          left -= Math.max(0, passed);
+          return left <= 0 ? "next" : null;
+        }
         if (passed > SLEEP_MS) return "resumed";
         left -= Math.max(0, passed);
         return left <= (idle ? 0 : -GRACE_MS) ? "expired" : null;
       }
     };
   }
-  var TURN_MS, SLEEP_MS, GRACE_MS;
+  var TURN_MS, TRICK_MS, SLEEP_MS, GRACE_MS;
   var init_turn_clock = __esm({
     "spiel/turn-clock.js"() {
       init_game();
       TURN_MS = 3e4;
+      TRICK_MS = 5e3;
       SLEEP_MS = 6e3;
       GRACE_MS = 1e4;
     }
@@ -2539,12 +3076,19 @@ body,
     if (!name || name.length > 18) throw new Error("Der Name muss 1 bis 18 Zeichen lang sein.");
     return name;
   }
+  function roundLimit(room) {
+    return maxRounds(Math.max(MIN_PLAYERS, room.players.length));
+  }
+  function roundCount(room) {
+    return Math.min(room.rounds ?? DEFAULT_ROUNDS, roundLimit(room));
+  }
   function createRoom({ code, name, playerKey, open = false }) {
     return {
       code,
       ownerKey: playerKey,
       open: open === true,
       expiresAt: Date.now() + ROOM_LIFETIME_MS,
+      rounds: DEFAULT_ROUNDS,
       players: [{ key: playerKey, name: readName(name) }],
       game: null
     };
@@ -2589,6 +3133,7 @@ body,
       ownerKey: playerKey,
       open: raw.open === true,
       expiresAt: Math.min(raw.expiresAt, Date.now() + ROOM_LIFETIME_MS),
+      rounds: Number.isInteger(raw.rounds) && raw.rounds > 0 ? raw.rounds : DEFAULT_ROUNDS,
       players: players.map((player) => ({ ...player, name: readName(player.name) })),
       game: raw.game ?? null
     };
@@ -2613,7 +3158,17 @@ body,
       if (!isOwner) throw new Error("Nur die leitende Person kann das Spiel starten.");
       if (room.game) throw new Error("Das Spiel wurde bereits gestartet.");
       if (room.players.length < MIN_PLAYERS) throw new Error("Zum Starten werden mindestens 3 Personen benötigt.");
-      room.game = createGame(room.players.map((player) => player.name));
+      room.game = createGame(room.players.map((player) => player.name), { rounds: roundCount(room) });
+      return;
+    }
+    if (action === "set-rounds") {
+      if (!isOwner) throw new Error("Nur die leitende Person kann die Rundenzahl ändern.");
+      if (room.game) throw new Error("Die Partie läuft schon.");
+      const limit = roundLimit(room);
+      if (!Number.isInteger(payload.rounds) || payload.rounds < 1 || payload.rounds > limit) {
+        throw new Error(`Möglich sind 1 bis ${limit} Runden.`);
+      }
+      room.rounds = payload.rounds;
       return;
     }
     if (action === "remove") {
@@ -2636,9 +3191,12 @@ body,
       room.game = passCard(state, playerIndex, payload.cardId);
     } else if (action === "adjust-bid") {
       room.game = adjustBid(state, playerIndex, payload.bid);
-    } else if (action === "continue") {
-      if (state.nextLeader !== playerIndex) throw new Error("Nur die Person, die den nächsten Stich beginnt, kann fortfahren.");
-      room.game = continueAfterTrick(state);
+    } else if (action === "choose-trump") {
+      room.game = chooseTrump(state, playerIndex, payload.faction);
+    } else if (action === "port") {
+      room.game = swapWithTrick(state, playerIndex, payload.cardId, payload.takeId);
+    } else if (action === "trade") {
+      room.game = tradeCard(state, playerIndex, payload.cardId, payload.target);
     } else if (action === "next-round") {
       if (!isOwner) throw new Error("Nur die leitende Person kann die nächste Runde starten.");
       room.game = continueAfterRound(state);
@@ -2653,6 +3211,9 @@ body,
     playCard(state, state.turn, cardId, faction);
     trick[trick.length - 1].auto = true;
     room.game = state;
+  }
+  function clearTrick(room) {
+    room.game = continueAfterTrick(structuredClone(room.game));
   }
   function answerRequest(room, playerKey, { id, action, payload }, perform) {
     const last = room.players[findPlayer(room, playerKey)]?.lastRequest;
@@ -2675,6 +3236,8 @@ body,
         ...base,
         status: "waiting",
         open: room.open === true,
+        rounds: roundCount(room),
+        maxRounds: roundLimit(room),
         players: room.players.map((player, id) => ({
           id,
           name: player.name,
@@ -2684,12 +3247,13 @@ body,
       };
     }
     const state = room.game;
-    const received = state.phase === "trickResult" ? state.received?.[playerIndex] : null;
+    const received = state.phase === "trickResult" ? state.received?.[playerIndex] ?? [] : [];
     return {
       ...base,
       status: "playing",
       game: {
         round: state.round,
+        rounds: state.rounds,
         phase: state.phase,
         starter: state.starter,
         turn: state.turn,
@@ -2699,14 +3263,17 @@ body,
         bidIndex: state.bidIndex,
         trump: state.trump,
         trumpCard: state.trumpCard?.id ?? null,
+        trumpChoice: state.trumpChoice,
         nextLeader: state.nextLeader,
-        message: received ? `Du bekommst ${getCard(received.cardId).name} von ${state.players[received.from].name}.` : state.message,
+        message: received.length ? received.map(({ cardId, from }) => `Du bekommst ${getCard(cardId).name} von ${state.players[from].name}.`).join(" ") : state.message,
+        lastWinner: state.lastWinner,
         direction: state.direction,
         history: state.history,
         // Welche Karte jemand weitergibt, bleibt verdeckt. Zu sehen ist nur, wer schon gewählt hat.
         passed: state.phase === "pass" ? state.passCards.map((cardId) => cardId !== null) : null,
         activeAdjust: state.phase === "adjustBid" ? { playerIndex: state.activeAdjust.playerIndex } : null,
-        trick: state.trick.map((play) => ({ cardId: play.card.id, faction: play.card.faction, playerIndex: play.playerIndex, auto: play.auto === true })),
+        activeSwap: state.activeSwap,
+        trick: state.trick.map((play) => ({ cardId: play.card.id, faction: play.card.faction, copied: play.card.copied ?? null, playerIndex: play.playerIndex, auto: play.auto === true })),
         players: state.players.map((player, index) => ({
           id: index,
           name: player.name,
@@ -2860,6 +3427,9 @@ body,
       if (!result) return;
       if (result === "expired") {
         playForIdle(room);
+        save();
+      } else if (result === "next") {
+        clearTrick(room);
         save();
       }
       publish();
@@ -3312,9 +3882,13 @@ body,
   function randomKey() {
     return [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
   }
-  function readPlayedCard({ cardId, faction }) {
+  function readFaction(id) {
+    return FACTIONS.some((entry) => entry.id === id) ? id : null;
+  }
+  function readPlayedCard({ cardId, faction, copied }) {
     const card = getCard(cardId);
-    if (!card?.choosesFaction || !FACTIONS.some((entry) => entry.id === faction)) return card;
+    if (card?.kind === "copycat" && copied) return asCopy(card, getCard(copied), readFaction(faction));
+    if (!card?.choosesFaction || !readFaction(faction)) return card;
     return { ...card, faction };
   }
   function readView(raw) {
@@ -3332,6 +3906,8 @@ body,
         ...base,
         status: "waiting",
         open: raw.open === true,
+        rounds: int(raw.rounds),
+        maxRounds: int(raw.maxRounds),
         players: list(raw.players).map((player) => ({
           id: int(player.id),
           name: text(player.name),
@@ -3346,19 +3922,27 @@ body,
       status: "playing",
       game: {
         round: int(game2.round),
+        rounds: int(game2.rounds),
         phase: PHASES.includes(game2.phase) ? game2.phase : "playing",
         starter: int(game2.starter),
         turn: int(game2.turn),
         turnId: int(game2.turnId),
         timeLeft: optionalInt(game2.timeLeft),
         bidIndex: int(game2.bidIndex),
-        trump: text(game2.trump),
+        trump: readFaction(game2.trump),
         trumpCard: getCard(game2.trumpCard) ?? null,
+        trumpChoice: game2.trumpChoice ? {
+          playerIndex: int(game2.trumpChoice.playerIndex),
+          reason: game2.trumpChoice.reason === "treasure" ? "treasure" : "overlord",
+          card: getCard(game2.trumpChoice.cardId) ?? null
+        } : null,
+        lastWinner: optionalInt(game2.lastWinner),
         nextLeader: int(game2.nextLeader),
         message: text(game2.message),
         direction: game2.direction === -1 ? -1 : 1,
         passed: Array.isArray(game2.passed) ? game2.passed.map((done) => done === true) : null,
         activeAdjust: game2.activeAdjust ? { playerIndex: int(game2.activeAdjust.playerIndex) } : null,
+        activeSwap: game2.activeSwap ? { playerIndex: int(game2.activeSwap.playerIndex) } : null,
         trick: list(game2.trick).map((play) => ({ card: readPlayedCard(play), playerIndex: int(play.playerIndex), auto: play.auto === true })).filter((play) => play.card),
         history: list(game2.history).map((entry) => ({
           round: int(entry.round),
@@ -3402,7 +3986,7 @@ body,
       RETRY_MS2 = 2500;
       ANSWER_MS = 5e3;
       HANDOVER_TIMEOUT_MS = 3e3;
-      PHASES = ["bidding", "playing", "adjustBid", "pass", "trickResult", "roundEnd", "gameEnd"];
+      PHASES = ["chooseTrump", "bidding", "playing", "adjustBid", "port", "trade", "pass", "trickResult", "roundEnd", "gameEnd"];
       wait = (ms) => new Promise((resolve) => {
         setTimeout(resolve, ms);
       });
@@ -3414,7 +3998,7 @@ body,
 
   // spiel/card-guide.js
   init_game();
-  var HALF = (value) => String(value).replace(".5", "½");
+  var HALF = (value) => String(value).replace(/^0?\.5|\.5/, "½");
   function cardFace(card) {
     const faction = FACTIONS.find((entry) => entry.id === card.faction);
     const value = card.value ? `<span class="card-value">${HALF(card.value)}</span>` : "";
@@ -3425,10 +4009,12 @@ body,
         html: `${value}<span class="card-symbol">${faction.symbol}</span>`
       };
     }
+    const original = card.copied ? getCard(card.copied) : null;
+    const extra = faction?.symbol ?? original?.symbol;
     return {
-      className: `special ${card.value ? "valued" : ""} ${faction?.color ?? `special-${card.kind}`}`,
-      label: `${card.name}${card.value ? `, Wert ${HALF(card.value)}` : ""}${faction ? `, Farbe ${faction.name}` : ""}`,
-      html: `${value}<span class="card-symbol">${card.symbol}${faction ? `<i>${faction.symbol}</i>` : ""}</span>`
+      className: `special ${card.value || extra ? "valued" : ""} ${faction?.color ?? `special-${card.kind}`}`,
+      label: `${card.name}${original ? ` als ${original.name}` : ""}${card.value ? `, Wert ${HALF(card.value)}` : ""}${faction ? `, Farbe ${faction.name}` : ""}`,
+      html: `${value}<span class="card-symbol">${card.symbol}${extra ? `<i>${extra}</i>` : ""}</span>`
     };
   }
   function guideRow(card, title, text) {
@@ -3439,7 +4025,7 @@ body,
   function guideHtml() {
     const special = (card) => guideRow(
       card,
-      `${card.name} <small>${card.count}×${card.value ? ` · Wert ${HALF(card.value)}` : " · farblos"}</small>`,
+      `${card.name} <small>${card.count}×${card.value ? ` · Wert ${HALF(card.value)}` : ""}${card.choosesFaction ? "" : " · farblos"}</small>`,
       `${card.description}${card.choosesFaction ? " Beim Legen wählst du ihre Farbe." : ""}`
     );
     const colors = FACTIONS.map((faction) => `<span class="faction-chip ${faction.color}"><span>${faction.symbol}</span> ${faction.name}</span>`).join("");
@@ -3453,18 +4039,25 @@ body,
     <ul class="guide-list">${getSpecialTypes().map(special).join("")}</ul>
     <h2>So gewinnst du einen Stich</h2>
     <ol class="guide-rules">
-      <li>Der zuerst gelegte Overlord gewinnt.</li>
-      <li>Ohne Overlord gewinnt die höchste Trumpfkarte.</li>
-      <li>Ohne Trumpf gewinnt die höchste Karte der angespielten Farbe.</li>
-      <li>Liegen nur Kätzchen, gewinnt das erste.</li>
+      <li>Der Ereignishorizont gewinnt. Liegt auch die Schwarze Materie im Stich, gewinnt sie.</li>
+      <li>Sonst gewinnt der zuerst gelegte Overlord.</li>
+      <li>Sonst gewinnt die höchste Trumpfkarte.</li>
+      <li>Sonst gewinnt die höchste Karte der angespielten Farbe.</li>
+      <li>Liegt keine Farbe im Stich, zählt diese Reihenfolge: Händler, Kätzchen, Weltraumhafen, Schwarze Materie.</li>
     </ol>
     <h2>Gut zu wissen</h2>
     <ul class="guide-rules">
+      <li><b>Trumpf:</b> Nach dem Austeilen wird eine Karte aufgedeckt, ihre Farbe ist Trumpf. Bei einem Kätzchen gibt es keinen Trumpf, dann sticht die zuerst gelegte Farbe. Bei einem Overlord bestimmt die Person, die als Letzte ansagt, den Trumpf oder „Kein Trumpf“. Bei anderen Sonderkarten wird die Farbe ausgelost.</li>
+      <li><b>Ansagen:</b> Ab Runde ${STRICT_BIDS_FROM} dürfen alle Ansagen zusammen nicht genau so viele Stiche ergeben, wie es gibt. Für die letzte Person ist die passende Zahl deshalb gesperrt.</li>
       <li><b>Bedienen:</b> Die erste Karte mit Farbe bestimmt die Farbe des Stichs. Hast du Zahlenkarten dieser Farbe, musst du eine davon oder eine Sonderkarte legen.</li>
       <li><b>Zeit:</b> Zum Ausspielen hast du 30 Sekunden. Danach fällt automatisch deine linkeste spielbare Karte, wenn du deine angesagten Stiche schon hast, sonst die rechteste.</li>
       <li><b>Farbe wählen:</b> Sphäre, Reverse und Wurmloch zählen mit ihrem Wert in der gewählten Farbe. Als Trumpf können sie den Stich gewinnen. Liegen sie vorn, müssen die anderen diese Farbe bedienen.</li>
-      <li><b>Schwarzes Loch:</b> Sphäre, Reverse und Wurmloch im selben Stich wirken dann nicht.</li>
+      <li><b>Schwarzes Loch:</b> Alle anderen Karten im selben Stich verlieren ihre Wirkung, es wird also auch nicht getauscht.</li>
       <li><b>Sphäre:</b> Die Ansage bleibt zwischen 0 und der Zahl der Karten in dieser Runde.</li>
+      <li><b>Nachahmer:</b> Er kopiert, wie stark die Trumpfkarte ist, aber nicht ihre Wirkung. Gibt es keine Trumpfkarte, zählt er wie ein Kätzchen.</li>
+      <li><b>Schatzplanet:</b> Sind alle Karten verteilt, liegt keine Trumpfkarte zum Tauschen aus. Dann bleibt er auf der Hand, du bestimmst trotzdem den Trumpf, und er zählt wie ein Kätzchen.</li>
+      <li><b>Weltraumhafen und Händler:</b> Du musst nicht tauschen. Im letzten Stich einer Runde passiert nichts.</li>
+      <li><b>Nach dem Stich:</b> Er bleibt 5 Sekunden liegen, und wer ihn gewonnen hat, ist hervorgehoben. Danach geht es von selbst weiter.</li>
       <li><b>Wurmloch:</b> Alle wählen gleichzeitig. Im letzten Stich einer Runde passiert nichts, weil niemand mehr Karten hat.</li>
       <li><b>Punkte:</b> Ansage getroffen: 8 + 2 × Ansage. Daneben: −3 je Stich Unterschied.</li>
     </ul>`;
@@ -3554,6 +4147,7 @@ Zugangscode: ${code}`;
   var GAP = 7;
   var RATIO = 1.42;
   var MAX_WIDTH = 124;
+  var MAX_ROWS = 4;
   var PADDING = 12;
   function createHand(host, { onRaise, onPlay, onPick }) {
     let cards = [];
@@ -3568,7 +4162,10 @@ Zugangscode: ${code}`;
       options = nextOptions;
       if (!find(raisedId) || !options.keepRaised && !press && !hovering) raisedId = null;
       if (press && !find(press.id)) press = null;
+      for (const { element } of cards) element.style.transition = "none";
       layout();
+      void host.offsetWidth;
+      for (const { element } of cards) element.style.transition = "";
     }
     function clear() {
       cards = [];
@@ -3585,12 +4182,16 @@ Zugangscode: ${code}`;
         ));
       };
       const single = sizeFor(1);
-      const double = count > 2 ? sizeFor(2) : 0;
-      return single >= 80 || single >= double ? { rows: 1, width: single } : { rows: 2, width: double };
+      if (single >= 80 || count <= 2) return { rows: 1, width: single };
+      let best = { rows: 1, width: single };
+      for (let rows = 2; rows <= MAX_ROWS; rows += 1) {
+        if (sizeFor(rows) > best.width) best = { rows, width: sizeFor(rows) };
+      }
+      return best;
     }
     function layout() {
       if (!cards.length || !host.clientWidth) return;
-      const start = fit(options.slots, window.innerHeight * 0.36);
+      const start = fit(options.slots, host.parentElement.clientHeight * (options.slots > 12 ? 0.42 : 0.36));
       const height = start.rows * start.width * RATIO + (start.rows - 1) * GAP;
       host.style.height = `${Math.round(height + PADDING)}px`;
       const { rows, width: cardWidth } = fit(cards.length, height);
@@ -3608,7 +4209,7 @@ Zugangscode: ${code}`;
       paint();
     }
     function paint() {
-      const scale = hovering && !press ? 1.07 : Math.max(1.2, Math.min(1.6, 108 / width));
+      const scale = hovering && !press ? 1.07 : Math.max(1.2, Math.min(2.4, 108 / width));
       const lift = hovering && !press ? 8 : 46;
       for (const card of cards) {
         const raised = card.id === raisedId;
@@ -3632,8 +4233,9 @@ Zugangscode: ${code}`;
     }
     function cardAt(event, exact = false) {
       const rect = host.getBoundingClientRect();
-      const px = event.clientX - rect.left - rect.width / 2;
-      const py = event.clientY - rect.top;
+      const shrink = rect.width / host.clientWidth || 1;
+      const px = (event.clientX - rect.left - rect.width / 2) / shrink;
+      const py = (event.clientY - rect.top) / shrink;
       const height = width * RATIO;
       const distance = (card) => Math.hypot(
         Math.max(0, Math.abs(px - card.x) - width / 2),
@@ -3747,9 +4349,31 @@ Zugangscode: ${code}`;
     return { update, clear, raised: () => raisedId };
   }
 
+  // spiel/screen-fit.js
+  function fitToScreen(gameScreen2) {
+    const root = document.documentElement;
+    const playing = () => !gameScreen2.classList.contains("hidden");
+    function fit() {
+      const view = window.visualViewport;
+      const zoomed = playing() && view && view.scale > 1.01;
+      gameScreen2.style.transformOrigin = "0 0";
+      gameScreen2.style.transform = zoomed ? `translate(${view.offsetLeft}px, ${view.offsetTop}px) scale(${1 / view.scale})` : "";
+    }
+    new MutationObserver(() => {
+      if (root.classList.contains("in-game") === playing()) return;
+      root.classList.toggle("in-game", playing());
+      if (playing()) window.scrollTo(0, 0);
+      fit();
+    }).observe(gameScreen2, { attributes: true, attributeFilter: ["class"] });
+    window.visualViewport?.addEventListener("resize", fit);
+    window.visualViewport?.addEventListener("scroll", fit);
+    document.addEventListener("gesturestart", (event) => event.preventDefault());
+  }
+
   // spiel/app.js
   init_turn_clock();
   var CROWN = `<svg class="crown" viewBox="0 0 24 18" role="img" aria-label="Führt"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z"/></svg>`;
+  var WIN_TAG = `<span class="win-tag">Stich!</span>`;
   var ONLINE_STORAGE_KEY = "fraktionen-online-session-v1";
   var $ = (selector) => document.querySelector(selector);
   var setupScreen = $("#setup-screen");
@@ -3759,11 +4383,13 @@ Zugangscode: ${code}`;
   var game = null;
   var toastTimer;
   var colorCard = null;
-  var passChoice = null;
+  var pickChoice = null;
+  var takeChoice = null;
   var chosenBid = null;
   var sending = null;
   var connected = true;
   var shownBids = [];
+  var shownTrump = null;
   var shownTrick = null;
   var turnEnds = null;
   var turnTimer = null;
@@ -3773,12 +4399,13 @@ Zugangscode: ${code}`;
   var openRoomsRequest = 0;
   var onlineBusy = false;
   var lobbyPlayerCount = 0;
+  var lobbyRounds = 0;
   var wasOwner = null;
   var hand = createHand($("#hand-cards"), {
     onRaise: () => renderStatus(),
     onPlay: (cardId) => handlePlayCard(cardId),
     onPick: (cardId) => {
-      passChoice = cardId;
+      pickChoice = cardId;
       render();
     }
   });
@@ -3788,6 +4415,7 @@ Zugangscode: ${code}`;
     if (event.key === "Escape") toggleScores(false);
   });
   initCardGuide();
+  fitToScreen(gameScreen);
   $("#new-game").addEventListener("click", confirmLeave);
   $("#create-room").addEventListener("click", () => startOnlineConnection("", { open: openRoomList && $("#room-open").checked }));
   $("#join-room-form").addEventListener("submit", (event) => {
@@ -3796,6 +4424,8 @@ Zugangscode: ${code}`;
     startOnlineConnection(code.length === 8 ? code : null);
   });
   $("#start-online-game").addEventListener("click", startOnlineGame);
+  $("#fewer-rounds").addEventListener("click", () => changeRounds(-1));
+  $("#more-rounds").addEventListener("click", () => changeRounds(1));
   $("#leave-lobby").addEventListener("click", leaveOnlineRoom);
   $("#copy-invite").addEventListener("click", copyInviteCode);
   $("#share-invite").addEventListener("click", sendInvite);
@@ -3860,9 +4490,11 @@ Zugangscode: ${code}`;
     if (game.phase !== "bidding" || !isOwnTurn()) chosenBid = null;
     const holds = (cardId) => game.players[handIndex()].hand.some((card) => card.id === cardId);
     if (game.phase !== "playing" || !isOwnTurn() || !holds(colorCard)) colorCard = null;
-    if (game.phase !== "pass" || !isOwnTurn() || !holds(passChoice)) passChoice = null;
-    $("#round-indicator").textContent = `Runde ${game.round}/10${game.direction < 0 ? " · ↺ Reihenfolge umgekehrt" : ""}`;
+    if (!isPicking() || !holds(pickChoice)) pickChoice = null;
+    if (game.phase !== "port" || !isOwnTurn()) takeChoice = null;
+    $("#round-indicator").textContent = `Runde ${game.round}/${game.rounds}${game.direction < 0 ? " · ↺ Reihenfolge umgekehrt" : ""}`;
     renderScores();
+    announceNewTrump();
     renderTrump();
     renderAvatars();
     renderOwn();
@@ -3997,6 +4629,7 @@ Zugangscode: ${code}`;
       $("#invite-code").textContent = view.code;
       lobbyPlayerCount = view.players.length;
       renderLobbyPlayers(view.players, view.owner);
+      renderRoundChoice(view);
       $("#room-visibility").textContent = view.open ? "Offener Raum: steht in der Raumliste." : "Privater Raum: nur mit Code erreichbar.";
       const isOwner = onlineRoom?.owner;
       $("#start-online-game").classList.toggle("hidden", !isOwner);
@@ -4027,6 +4660,18 @@ Zugangscode: ${code}`;
       host.append(row);
     });
   }
+  function renderRoundChoice({ rounds, maxRounds: maxRounds2, owner, players }) {
+    lobbyRounds = rounds;
+    $("#round-count").textContent = `${rounds} ${rounds === 1 ? "Runde" : "Runden"}`;
+    $("#round-limit").textContent = players.length < 3 ? `Höchstens ${maxRounds2}, mit mehr Personen weniger` : `Höchstens ${maxRounds2} zu ${["dritt", "viert", "fünft", "sechst"][players.length - 3]}`;
+    $("#fewer-rounds").classList.toggle("hidden", !owner);
+    $("#more-rounds").classList.toggle("hidden", !owner);
+    $("#fewer-rounds").disabled = rounds <= 1;
+    $("#more-rounds").disabled = rounds >= maxRounds2;
+  }
+  function changeRounds(step) {
+    onlineRoom?.act("set-rounds", { rounds: lobbyRounds + step }).catch((error) => showToast(friendlyOnlineError(error)));
+  }
   async function startOnlineGame() {
     if (!onlineRoom) return;
     setOnlineBusy(true);
@@ -4050,10 +4695,12 @@ Zugangscode: ${code}`;
     turnEnds = null;
     renderTimer();
     shownTrick = null;
+    shownTrump = null;
     sending = null;
     connected = true;
     colorCard = null;
-    passChoice = null;
+    pickChoice = null;
+    takeChoice = null;
     sessionStorage.removeItem(ONLINE_STORAGE_KEY);
     localStorage.removeItem(ONLINE_STORAGE_KEY);
     const url = new URL(location.href);
@@ -4139,36 +4786,46 @@ Zugangscode: ${code}`;
   function renderTrump() {
     $("#trump-display").replaceChildren(createTrump());
   }
+  function announceNewTrump() {
+    const before = shownTrump;
+    shownTrump = { round: game.round, id: game.trumpCard?.id ?? null };
+    if (before?.round !== shownTrump.round || before.id === shownTrump.id) return;
+    showToast(game.trumpCard ? `Der Nachahmer deckt einen neuen Trumpf auf: ${game.trumpCard.name}.` : "Der Stapel ist leer. Es gibt keinen Trumpf mehr.");
+  }
   function createTrump() {
     const faction = FACTIONS.find((entry) => entry.id === game.trump);
     const card = game.trumpCard;
     const element = document.createElement("div");
     element.className = "trump";
     element.setAttribute("role", "img");
+    const open = Boolean(game.trumpChoice);
+    const text = open ? "Trumpf wird noch bestimmt" : faction ? `Trumpf: ${faction.name}` : "Kein Trumpf";
+    const badge = `<i class="trump-badge ${faction?.color ?? ""}">${open ? "?" : faction?.symbol ?? "×"}</i>`;
+    const label = `<small>${open || faction ? "Trumpf" : "Kein Trumpf"}</small>`;
     if (card) {
-      const { className, html } = cardFace({ ...card, faction: faction.id });
-      element.innerHTML = `<small>Trumpf</small><span class="card trump-card ${className}">${html}</span>`;
-      element.title = `Trumpf: ${faction.name}. Aufgedeckt: ${card.name}, diese Karte hat niemand.`;
+      const { className, html } = cardFace(card);
+      element.innerHTML = `${label}<span class="trump-stack"><span class="card trump-card ${className}">${html}</span>${card.faction ? "" : badge}</span>`;
+      element.title = `${text}. Aufgedeckt: ${card.name}, diese Karte hat niemand.`;
     } else {
-      element.innerHTML = `<small>Trumpf</small><span class="trump-symbol ${faction.color}">${faction.symbol}</span>`;
-      element.title = `Trumpf: ${faction.name}`;
+      element.innerHTML = `${label}<span class="trump-symbol ${faction?.color ?? ""}">${open ? "?" : faction?.symbol ?? "–"}</span>`;
+      element.title = text;
     }
     element.setAttribute("aria-label", element.title);
     return element;
   }
   function isWaitedFor(index) {
     if (game.phase === "pass") return !game.passed[index];
-    return !["roundEnd", "gameEnd"].includes(game.phase) && index === activePlayerIndex();
+    return !["trickResult", "roundEnd", "gameEnd"].includes(game.phase) && index === activePlayerIndex();
   }
   function isLeading(player) {
     return game.history.length > 0 && player.score === Math.max(...game.players.map((entry) => entry.score));
   }
   function trickText(player, index) {
-    if (player.bid === null) return index === game.bidIndex ? "…" : "–";
+    if (player.bid === null) return game.phase === "bidding" && index === game.bidIndex ? "…" : "–";
     return `${player.tricks}/${player.bid}`;
   }
   function trickLabel(player, index) {
-    if (player.bid === null) return index === game.bidIndex ? "sagt gerade an" : "wartet auf die Ansage";
+    if (player.bid === null) return game.phase === "bidding" && index === game.bidIndex ? "sagt gerade an" : "wartet auf die Ansage";
     if (game.phase === "bidding") return `hat ${player.bid} angesagt`;
     return `${player.tricks} von ${player.bid} angesagten Stichen`;
   }
@@ -4191,6 +4848,7 @@ Zugangscode: ${code}`;
       const seat = document.createElement("div");
       seat.className = `avatar player-${index} ${trickState(player)}`;
       seat.classList.toggle("active", isWaitedFor(index));
+      seat.classList.toggle("winner", index === game.lastWinner);
       seat.classList.toggle("offline", player.connected === false);
       seat.classList.toggle("new-bid", before[index] === `${game.round}:` && player.bid !== null);
       const side = (place - (count - 1) / 2) * spacing;
@@ -4198,7 +4856,7 @@ Zugangscode: ${code}`;
       seat.style.setProperty("--drop", (side * side).toFixed(3));
       seat.setAttribute("role", "group");
       seat.setAttribute("aria-label", `${player.name}: ${trickLabel(player, index)}, ${player.score} Punkte${player.connected === false ? ", getrennt" : ""}`);
-      seat.innerHTML = `${isLeading(player) ? CROWN : ""}<span class="avatar-head"></span>
+      seat.innerHTML = `${isLeading(player) ? CROWN : ""}${index === game.lastWinner ? WIN_TAG : ""}<span class="avatar-head"></span>
       <span class="avatar-body"><b>${trickText(player, index)}</b><small>${player.score} P</small></span>
       <span class="avatar-name">${escapeHtml(player.connected === false ? "getrennt" : player.name)}</span>`;
       host.append(seat);
@@ -4215,7 +4873,8 @@ Zugangscode: ${code}`;
     const tricks = $("#own-tricks");
     tricks.className = `own-tricks ${trickState(player)}`;
     tricks.classList.toggle("active", active);
-    tricks.textContent = trickText(player, index);
+    tricks.classList.toggle("winner", index === game.lastWinner);
+    tricks.innerHTML = `${index === game.lastWinner ? WIN_TAG : ""}${trickText(player, index)}`;
     tricks.setAttribute("aria-label", trickLabel(player, index));
   }
   function renderStatus() {
@@ -4224,13 +4883,18 @@ Zugangscode: ${code}`;
     const who = own ? "Du bist" : `${active} ist`;
     const line = $("#status-line");
     line.classList.toggle("own-turn", own && isWaitedFor(handIndex()));
+    const blocked = own && game.phase === "bidding" ? forbiddenBid(game) : null;
     line.textContent = {
-      bidding: own ? "Wie viele Stiche?" : `${active} sagt an`,
+      chooseTrump: trumpChoiceText(own, active),
+      bidding: !own ? `${active} sagt an` : blocked === null ? "Wie viele Stiche?" : `Wie viele Stiche? ${blocked} ist gesperrt.`,
       playing: colorCard ? `Welche Farbe hat ${getCard(colorCard).name}?` : `${who} dran`,
       adjustBid: own ? "Sphäre! Ändere deine Ansage" : `${active} ändert die Ansage`,
+      port: own ? "Weltraumhafen! Wähle Handkarte und Stichkarte" : `${active} darf eine Karte aus dem Stich nehmen`,
+      trade: own ? pickChoice ? "Händler! Mit wem tauschst du?" : "Händler! Wähle eine Handkarte zum Tauschen" : `${active} darf eine Karte tauschen`,
       pass: own ? `Wurmloch! Wähle eine Karte für ${game.players[nextPlayer(game, handIndex())].name}` : `Warte auf ${game.players.filter((_, index) => isWaitedFor(index)).map((player) => player.name).join(", ")}`,
       trickResult: game.message
     }[game.phase] ?? "";
+    line.classList.toggle("long", line.textContent.length > 60);
     if (sending) line.textContent = "Dein Zug wird gesendet …";
     if (!connected) line.textContent = sending ? "Keine Verbindung. Dein Zug wird gleich gesendet …" : "Keine Verbindung. Es wird neu verbunden …";
     line.classList.toggle("offline", !connected);
@@ -4243,6 +4907,13 @@ Zugangscode: ${code}`;
     }
     info.textContent = parts.join(" ");
     info.classList.toggle("hidden", !parts.length);
+  }
+  function trumpChoiceText(own, active) {
+    if (!game.trumpChoice) return "";
+    const { reason, card } = game.trumpChoice;
+    if (reason === "overlord") return own ? "Overlord aufgedeckt! Bestimme den Trumpf" : `${active} bestimmt den Trumpf`;
+    if (own) return card ? `Schatzplanet! Du bekommst ${card.name}. Wähle den Trumpf` : "Schatzplanet! Wähle den Trumpf";
+    return card ? `${active} tauscht den Schatzplaneten gegen ${card.name} und wählt den Trumpf` : `${active} wählt den Trumpf`;
   }
   function renderTimer() {
     clearTimeout(turnTimer);
@@ -4270,6 +4941,9 @@ Zugangscode: ${code}`;
   function isOwnTurn() {
     return onlineRoom.playerIndex === activePlayerIndex();
   }
+  function isPicking() {
+    return ["pass", "port", "trade"].includes(game.phase) && isOwnTurn();
+  }
   function renderTrick() {
     const host = $("#trick-cards");
     host.replaceChildren();
@@ -4281,13 +4955,23 @@ Zugangscode: ${code}`;
     game.trick.forEach(({ card, playerIndex }, index) => {
       const wrapper = document.createElement("div");
       wrapper.className = `played-card player-${playerIndex} ${before?.has(card.id) ? "" : "is-new"}`;
+      wrapper.classList.toggle("winner", playerIndex === game.lastWinner);
       wrapper.style.setProperty("--tilt", `${[-3, 2, -1, 3, -2, 1][index]}deg`);
       const player = document.createElement("span");
       player.className = "played-by";
       const { name } = game.players[playerIndex];
       player.textContent = name.trim().slice(0, 1).toLocaleUpperCase("de");
       player.setAttribute("aria-label", `von ${name}`);
-      wrapper.append(createCard(card, "table-card"), player);
+      const element = createCard(card, "table-card");
+      if (game.phase === "port" && isOwnTurn() && card.kind !== "port") {
+        element.classList.add("takeable");
+        element.classList.toggle("chosen", card.id === takeChoice);
+        element.addEventListener("click", () => {
+          takeChoice = card.id;
+          render();
+        });
+      }
+      wrapper.append(element, player);
       host.append(wrapper);
     });
   }
@@ -4302,10 +4986,10 @@ Zugangscode: ${code}`;
     }
     const own = isOwnTurn();
     const legalIds = game.phase === "playing" && own ? new Set(playableCardIds(game, index)) : null;
-    const pick = game.phase === "pass" && own;
+    const pick = isPicking();
     const entries = sortHand(player.hand).filter((card) => !legalIds || legalIds.has(card.id)).map((card) => {
       const element = createCard(card, "hand-card");
-      element.classList.toggle("chosen", card.id === passChoice || card.id === colorCard);
+      element.classList.toggle("chosen", card.id === pickChoice || card.id === colorCard);
       host.append(element);
       return { id: card.id, element, playable: Boolean(legalIds) };
     });
@@ -4329,17 +5013,18 @@ Zugangscode: ${code}`;
     actionArea.replaceChildren();
     if (oldBid && !bidKey) flyAway(oldBid);
     const activeIndex = activePlayerIndex();
-    if (["bidding", "playing", "adjustBid", "pass", "trickResult"].includes(game.phase) && activeIndex !== onlineRoom.playerIndex) {
+    if (["chooseTrump", "bidding", "playing", "adjustBid", "port", "trade", "pass"].includes(game.phase) && activeIndex !== onlineRoom.playerIndex) {
       return;
     }
     if (game.phase === "playing" && colorCard) renderFactionChoice();
     if (game.phase === "bidding") {
       renderBidAction();
-    } else if (game.phase === "trickResult") {
-      const button = makeButton("Weiter", "primary-button", () => {
-        sendMove("continue");
-      });
-      actionArea.append(button);
+    } else if (game.phase === "chooseTrump") {
+      renderTrumpChoice();
+    } else if (game.phase === "port") {
+      renderPortAction();
+    } else if (game.phase === "trade") {
+      renderTradeAction();
     } else if (game.phase === "adjustBid") {
       renderAdjustAction();
     } else if (game.phase === "pass") {
@@ -4377,6 +5062,8 @@ Zugangscode: ${code}`;
       if (chosenBid !== null) sendMove("bid", { bid: chosenBid });
     });
     button.disabled = chosenBid === null || Boolean(sending);
+    const blocked = forbiddenBid(game);
+    choices.classList.toggle("many", game.round > 10);
     for (let value = 0; value <= game.round; value += 1) {
       const choice = makeButton(String(value), "bid-choice", () => {
         chosenBid = value;
@@ -4384,7 +5071,9 @@ Zugangscode: ${code}`;
         button.textContent = bidText();
         button.disabled = false;
       });
-      choice.disabled = Boolean(sending);
+      choice.disabled = Boolean(sending) || value === blocked;
+      choice.classList.toggle("blocked", value === blocked);
+      if (value === blocked) choice.title = `Zusammen wären es dann genau ${game.round} Stiche.`;
       choice.setAttribute("aria-pressed", String(chosenBid === value));
       choices.append(choice);
     }
@@ -4440,9 +5129,46 @@ Zugangscode: ${code}`;
     wrap.append(cancel);
     actionArea.append(wrap);
   }
+  function renderTrumpChoice() {
+    const wrap = document.createElement("div");
+    wrap.className = "trump-choice";
+    const row = document.createElement("div");
+    row.className = "faction-choices";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Trumpffarbe");
+    for (const faction of FACTIONS) {
+      const button = makeButton(faction.symbol, `faction-choice ${faction.color}`, () => sendMove("choose-trump", { faction: faction.id }));
+      button.setAttribute("aria-label", faction.name);
+      button.title = faction.name;
+      row.append(button);
+    }
+    wrap.append(row);
+    if (game.trumpChoice.reason === "overlord") wrap.append(makeButton("Kein Trumpf", "secondary-button", () => sendMove("choose-trump", { faction: null })));
+    actionArea.append(wrap);
+  }
+  function swapRow(...buttons) {
+    const row = document.createElement("div");
+    row.className = "swap-choices";
+    row.append(...buttons);
+    actionArea.append(row);
+  }
+  function renderPortAction() {
+    const swap = makeButton("Tauschen", "primary-button", () => sendMove("port", { cardId: pickChoice, takeId: takeChoice }));
+    swap.disabled = !pickChoice || !takeChoice;
+    swapRow(swap, makeButton("Nicht tauschen", "secondary-button", () => sendMove("port", { cardId: null })));
+  }
+  function renderTradeAction() {
+    const people = game.players.map((player, index) => {
+      const button = makeButton(player.name, `trade-person player-${index}`, () => sendMove("trade", { cardId: pickChoice, target: index }));
+      button.disabled = !pickChoice;
+      button.setAttribute("aria-label", `Mit ${player.name} tauschen`);
+      return button;
+    }).filter((_, index) => index !== handIndex());
+    swapRow(...people, makeButton("Nicht tauschen", "secondary-button", () => sendMove("trade", { cardId: null })));
+  }
   function renderPassAction() {
-    if (!passChoice) return;
-    const button = makeButton(`${getCard(passChoice).name} weitergeben`, "primary-button", () => sendMove("pass", { cardId: passChoice }));
+    if (!pickChoice) return;
+    const button = makeButton(`${getCard(pickChoice).name} weitergeben`, "primary-button", () => sendMove("pass", { cardId: pickChoice }));
     actionArea.append(button);
   }
   function renderRoundSummary() {
@@ -4464,7 +5190,7 @@ Zugangscode: ${code}`;
     const winners = sorted.filter((player) => player.score === sorted[0].score);
     const summary = document.createElement("div");
     summary.className = "game-summary";
-    summary.innerHTML = `<p class="eyebrow">Nach zehn Runden</p><h2>${winners.length > 1 ? "Geteilter Sieg" : "Der Sieg geht an"}</h2><strong>${winners.map((player) => escapeHtml(player.name)).join(" &amp; ")}</strong><span>${sorted[0].score} Punkte</span>`;
+    summary.innerHTML = `<p class="eyebrow">Nach ${game.rounds} ${game.rounds === 1 ? "Runde" : "Runden"}</p><h2>${winners.length > 1 ? "Geteilter Sieg" : "Der Sieg geht an"}</h2><strong>${winners.map((player) => escapeHtml(player.name)).join(" &amp; ")}</strong><span>${sorted[0].score} Punkte</span>`;
     actionArea.append(summary);
   }
   function handlePlayCard(cardId) {
@@ -4514,6 +5240,8 @@ Zugangscode: ${code}`;
       const own = handIndex();
       return game.passed[own] ? game.passed.indexOf(false) : own;
     }
+    if (game.phase === "chooseTrump") return game.trumpChoice?.playerIndex;
+    if (game.phase === "port" || game.phase === "trade") return game.activeSwap?.playerIndex;
     if (game.phase === "adjustBid") return game.activeAdjust?.playerIndex;
     if (game.phase === "trickResult") return game.nextLeader;
     return game.turn;
