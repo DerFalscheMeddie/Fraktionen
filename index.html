@@ -1445,6 +1445,7 @@ body {
 .action-area:empty,
 [data-phase="playing"] .action-area,
 [data-phase="port"] .action-area,
+[data-phase="seat"] .action-area,
 [data-phase="trade"] .action-area,
 [data-phase="pass"] .action-area,
 [data-phase="adjustBid"] .action-area,
@@ -1459,6 +1460,7 @@ body {
 
 [data-phase="playing"] .action-area,
 [data-phase="port"] .action-area,
+[data-phase="seat"] .action-area,
 [data-phase="trade"] .action-area,
 [data-phase="pass"] .action-area,
 [data-phase="adjustBid"] .action-area,
@@ -2921,6 +2923,8 @@ body.my-turn::after {
         tricks: 0,
         history: []
       })),
+      order: names.map((_, index) => index),
+      // Sitzordnung im Uhrzeigersinn. Ein Platztausch gilt für den Rest der Partie.
       round: 1,
       starter: 0,
       history: []
@@ -2965,8 +2969,9 @@ body.my-turn::after {
       turn: state.starter,
       nextLeader: state.starter,
       rules: RULES_VERSION,
-      direction: 1,
-      // 1 = im Uhrzeigersinn, -1 nach einer Reverse-Karte. Gilt nur für diese Runde.
+      pendingSeat: null,
+      seatSwap: null,
+      // Wer gerade mit wem den Platz getauscht hat. Für alle sichtbar.
       pendingPort: null,
       pendingTrade: null,
       pendingPass: false,
@@ -2992,8 +2997,8 @@ body.my-turn::after {
     state.trumpChoice = null;
     state.trump = null;
     if (card?.kind === "overlord") {
-      const count = state.players.length;
-      state.trumpChoice = { playerIndex: (state.starter + count - 1) % count, reason: "overlord", cardId: null };
+      const { order } = state;
+      state.trumpChoice = { playerIndex: order.at(order.indexOf(state.starter) - 1), reason: "overlord", cardId: null };
     } else if (card && card.kind !== "kitten") {
       state.trump = card.faction ?? FACTIONS[Math.floor(Math.random() * FACTIONS.length)].id;
     }
@@ -3041,7 +3046,7 @@ body.my-turn::after {
       throw new Error(`Alle Ansagen zusammen dürfen nicht ${state.round} ergeben. Wähle eine andere Zahl als ${bid}.`);
     }
     player.bid = bid;
-    const next = (state.bidIndex + 1) % state.players.length;
+    const next = nextPlayer(state, state.bidIndex);
     if (state.players[next].bid === null) {
       state.bidIndex = next;
       return state;
@@ -3122,8 +3127,8 @@ body.my-turn::after {
     else resolveTrick(state);
   }
   function nextPlayer(state, playerIndex) {
-    const count = state.players.length;
-    return (playerIndex + state.direction + count) % count;
+    const { order } = state;
+    return order[(order.indexOf(playerIndex) + 1) % order.length];
   }
   function resolveTrick(state) {
     const winner = findWinner(state.trick, state.trump);
@@ -3139,12 +3144,9 @@ body.my-turn::after {
     state.lastWinner = winner.playerIndex;
     state.players[winner.playerIndex].tricks += 1;
     state.message = `${winnerName} gewinnt den Stich.`;
-    if (count("reverse") % 2) {
-      state.direction *= -1;
-      state.message += " Die Reihenfolge ist jetzt umgekehrt.";
-    }
     if (count("sphere")) state.activeAdjust = { playerIndex: winner.playerIndex };
     const playedBy = (kind) => state.trick.find(({ card }) => card.kind === kind)?.playerIndex ?? null;
+    state.pendingSeat = playedBy("seatswap");
     state.pendingPort = playedBy("port");
     state.pendingTrade = playedBy("trader");
     state.pendingPass = count("wormhole") > 0;
@@ -3168,6 +3170,12 @@ body.my-turn::after {
       return;
     }
     const roundOver = isRoundOver(state);
+    if (state.pendingSeat !== null && !(roundOver && state.round >= state.rounds)) {
+      state.activeSwap = { playerIndex: state.pendingSeat };
+      state.pendingSeat = null;
+      state.phase = "seat";
+      return;
+    }
     if (state.pendingPort !== null && !roundOver) {
       state.activeSwap = { playerIndex: state.pendingPort };
       state.pendingPort = null;
@@ -3192,7 +3200,7 @@ body.my-turn::after {
     return state.players.every((player) => player.hand.length === 0);
   }
   function readSwap(state, phase, playerIndex) {
-    if (state.phase !== phase || state.activeSwap?.playerIndex !== playerIndex) throw new Error("Du kannst gerade keine Karte tauschen.");
+    if (state.phase !== phase || state.activeSwap?.playerIndex !== playerIndex) throw new Error("Du kannst gerade nicht tauschen.");
   }
   function replaceInHand(player, cardId, replacement) {
     const card = player.hand.find((entry) => entry.id === cardId);
@@ -3203,6 +3211,18 @@ body.my-turn::after {
   function noteReceived(state, to, cardId, from) {
     state.received ??= state.players.map(() => []);
     state.received[to].push({ cardId, from });
+  }
+  function swapSeats(state, playerIndex, target = null) {
+    readSwap(state, "seat", playerIndex);
+    if (target !== null) {
+      if (!Number.isInteger(target) || target === playerIndex || !state.players[target]) throw new Error("Wähle eine andere Person zum Tauschen.");
+      state.order = state.order.map((index) => index === playerIndex ? target : index === target ? playerIndex : index);
+      state.seatSwap = { playerIndex, target };
+      state.message += ` ${state.players[playerIndex].name} und ${state.players[target].name} tauschen die Plätze.`;
+    }
+    state.activeSwap = null;
+    settleTrick(state);
+    return state;
   }
   function swapWithTrick(state, playerIndex, cardId = null, takeId = null) {
     readSwap(state, "port", playerIndex);
@@ -3296,6 +3316,7 @@ body.my-turn::after {
     if (state.phase !== "trickResult") throw new Error("Es gibt keinen Stich fortzusetzen.");
     state.trick = [];
     state.coveredBy = null;
+    state.seatSwap = null;
     state.traded = null;
     state.received = null;
     state.lastWinner = null;
@@ -3311,7 +3332,7 @@ body.my-turn::after {
   function continueAfterRound(state) {
     if (state.phase !== "roundEnd") throw new Error("Die Runde ist noch nicht beendet.");
     state.round += 1;
-    state.starter = (state.starter + 1) % state.players.length;
+    state.starter = nextPlayer(state, state.starter);
     return startRound(state);
   }
   function faceDown(playerIndex) {
@@ -3338,7 +3359,7 @@ body.my-turn::after {
         { id: "hain", name: "Hain", symbol: "✿", color: "grove" },
         { id: "sturm", name: "Sturm", symbol: "✦", color: "gale" }
       ];
-      RULES_VERSION = 11;
+      RULES_VERSION = 12;
       MIN_PLAYERS = 3;
       MAX_PLAYERS = 8;
       MAX_VALUES = [12, 15];
@@ -3384,14 +3405,14 @@ body.my-turn::after {
           description: "Wer den Stich bekommt, muss die eigene Ansage um 1 erhöhen oder senken."
         },
         {
-          id: "reverse",
-          name: "Reverse",
-          kind: "reverse",
+          id: "platztausch",
+          name: "Platztausch",
+          kind: "seatswap",
           count: 1,
           value: 8.5,
           choosesFaction: true,
           symbol: "🔄",
-          description: "Nach dem Stich läuft die Spielreihenfolge bis zum Ende der Runde andersherum."
+          description: "Nach dem Stich darfst du mit einer anderen Person den Platz tauschen. Die neue Reihenfolge gilt für den Rest der Partie."
         },
         {
           id: "wurmloch",
@@ -3482,7 +3503,7 @@ body.my-turn::after {
         kitten: "trickResolution",
         blackhole: "trickResolution",
         sphere: "afterTrick",
-        reverse: "afterTrick",
+        seatswap: "afterTrick",
         wormhole: "afterTrick",
         horizon: "trickResolution",
         darkmatter: "trickResolution",
@@ -3494,7 +3515,7 @@ body.my-turn::after {
       validateCardDefinitions();
       CARD_ORDER = [
         "sphere",
-        "reverse",
+        "seatswap",
         "wormhole",
         "copycat",
         "trader",
@@ -3534,7 +3555,7 @@ body.my-turn::after {
         const current = resting ? `stich-${turnId(game2)}` : game2?.phase === "playing" ? turnId(game2) : null;
         if (current !== turn) {
           turn = current;
-          left = resting ? game2.received ? SWAP_MS : TRICK_MS : TURN_MS;
+          left = resting ? game2.received || game2.seatSwap ? SWAP_MS : TRICK_MS : TURN_MS;
           last = now();
         }
         paused = pause && !resting;
@@ -3941,6 +3962,8 @@ body.my-turn::after {
       room.game = adjustBid(state, playerIndex, payload.bid);
     } else if (action === "choose-trump") {
       room.game = chooseTrump(state, playerIndex, payload.faction);
+    } else if (action === "seat") {
+      room.game = swapSeats(state, playerIndex, payload.target);
     } else if (action === "port") {
       room.game = swapWithTrick(state, playerIndex, payload.cardId, payload.takeId);
     } else if (action === "trade") {
@@ -4018,7 +4041,8 @@ body.my-turn::after {
         nextLeader: state.nextLeader,
         message: received.length && state.phase === "trickResult" ? received.map(({ cardId, from }) => `Du bekommst ${getCard(cardId).name} von ${state.players[from].name}.`).join(" ") : state.message,
         lastWinner: state.lastWinner,
-        direction: state.direction,
+        order: state.order,
+        seatSwap: state.seatSwap,
         history: state.history,
         // Welche Karte jemand weitergibt, bleibt verdeckt. Zu sehen ist nur, wer schon gewählt hat.
         passed: state.phase === "pass" ? state.passCards.map((cardId) => cardId !== null) : null,
@@ -4646,6 +4670,13 @@ body.my-turn::after {
     if (!card?.choosesFaction || !readFaction(faction)) return card;
     return { ...card, faction };
   }
+  function readOrder(order, count) {
+    const seats = Array.from({ length: count }, (_, index) => index);
+    return Array.isArray(order) && order.length === count && seats.every((index) => order.includes(index)) ? order : seats;
+  }
+  function readPair(pair) {
+    return pair && Number.isInteger(pair.playerIndex) && Number.isInteger(pair.target) ? { playerIndex: pair.playerIndex, target: pair.target } : null;
+  }
   function readView(raw) {
     const int = (value) => Number.isFinite(value) ? Math.trunc(value) : 0;
     const optionalInt = (value) => value === null || value === void 0 ? null : int(value);
@@ -4697,11 +4728,12 @@ body.my-turn::after {
         lastWinner: optionalInt(game2.lastWinner),
         nextLeader: int(game2.nextLeader),
         message: text(game2.message),
-        direction: game2.direction === -1 ? -1 : 1,
+        order: readOrder(game2.order, list(game2.players).length),
+        seatSwap: readPair(game2.seatSwap),
         passed: Array.isArray(game2.passed) ? game2.passed.map((done) => done === true) : null,
         activeAdjust: game2.activeAdjust ? { playerIndex: int(game2.activeAdjust.playerIndex) } : null,
         activeSwap: game2.activeSwap ? { playerIndex: int(game2.activeSwap.playerIndex) } : null,
-        traded: game2.traded ? { playerIndex: int(game2.traded.playerIndex), target: int(game2.traded.target) } : null,
+        traded: readPair(game2.traded),
         received: list(game2.received).map(({ cardId, from }) => ({ card: getCard(cardId), from: int(from) })).filter(({ card }) => card),
         off: readOff(game2.off),
         trick: list(game2.trick).map((play) => ({ card: readPlayedCard(play), playerIndex: int(play.playerIndex), auto: play.auto === true })).filter((play) => play.card),
@@ -4747,7 +4779,7 @@ body.my-turn::after {
       RETRY_MS2 = 2500;
       ANSWER_MS = 5e3;
       HANDOVER_TIMEOUT_MS = 3e3;
-      PHASES = ["chooseTrump", "bidding", "playing", "adjustBid", "port", "trade", "pass", "trickResult", "roundEnd", "gameEnd"];
+      PHASES = ["chooseTrump", "bidding", "playing", "adjustBid", "seat", "port", "trade", "pass", "trickResult", "roundEnd", "gameEnd"];
       wait = (ms) => new Promise((resolve) => {
         setTimeout(resolve, ms);
       });
@@ -4814,9 +4846,10 @@ body.my-turn::after {
       <li><b>Ansagen:</b> Ab Runde ${STRICT_BIDS_FROM} dürfen alle Ansagen zusammen nicht genau so viele Stiche ergeben, wie es gibt. Für die letzte Person ist die passende Zahl deshalb gesperrt.</li>
       <li><b>Bedienen:</b> Die erste Karte mit Farbe bestimmt die Farbe des Stichs. Hast du Zahlenkarten dieser Farbe, musst du eine davon oder eine Sonderkarte legen.</li>
       <li><b>Zeit:</b> Zum Ausspielen hast du 30 Sekunden. Danach fällt automatisch deine linkeste spielbare Karte, wenn du deine angesagten Stiche schon hast, sonst die rechteste.</li>
-      <li><b>Farbe wählen:</b> Sphäre, Reverse und Wurmloch zählen mit ihrem Wert in der gewählten Farbe. Als Trumpf können sie den Stich gewinnen. Liegen sie vorn, müssen die anderen diese Farbe bedienen.</li>
+      <li><b>Farbe wählen:</b> Sphäre, Platztausch und Wurmloch zählen mit ihrem Wert in der gewählten Farbe. Als Trumpf können sie den Stich gewinnen. Liegen sie vorn, müssen die anderen diese Farbe bedienen.</li>
       <li><b>Schwarzes Loch:</b> Alle anderen Karten im selben Stich verlieren ihre Wirkung, es wird also auch nicht getauscht.</li>
       <li><b>Sphäre:</b> Die Ansage bleibt zwischen 0 und der Zahl der Karten in dieser Runde.</li>
+      <li><b>Platztausch:</b> Du musst nicht tauschen. Karten, Ansagen, Stiche und Punkte bleiben bei ihren Personen. Den nächsten Stich beginnt, wer diesen gewonnen hat. Die neue Reihenfolge bleibt für den Rest der Partie, auch beim Ansagen. Zu dritt läuft sie nach jedem Tausch andersherum.</li>
       <li><b>Nachahmer:</b> Er kopiert, wie stark die Trumpfkarte ist, aber nicht ihre Wirkung. Gibt es keine Trumpfkarte, zählt er wie ein Kätzchen.</li>
       <li><b>Schatzplanet:</b> Sind alle Karten verteilt, liegt keine Trumpfkarte zum Tauschen aus. Dann bleibt er auf der Hand, du bestimmst trotzdem den Trumpf, und er zählt wie ein Kätzchen.</li>
       <li><b>Weltraumhafen und Händler:</b> Du musst nicht tauschen. Beim Weltraumhafen wird der Stich für alle anderen umgedreht. Ob und was du tauschst, siehst nur du. Im letzten Stich einer Runde passiert nichts.</li>
@@ -5166,6 +5199,7 @@ Zugangscode: ${code}`;
 
   // spiel/stage.js
   var FLIGHT_MS = 1700;
+  var SEAT_MS = 2200;
   var TRUMP_MS = 2100;
   var NEW_CARD_MS = 2400;
   function createStage(host) {
@@ -5241,12 +5275,16 @@ Zugangscode: ${code}`;
         await wait2(370);
       }, true);
     }
-    function trade(people) {
+    function trade(title, people, cards) {
       add(async () => {
-        const element = panel("stage-trade", `<b>💰 Händler</b><div><i class="${people[0].className}"></i><em>⇄</em><i class="${people[1].className}"></i></div>`);
+        const element = panel("stage-trade", `<b>${title}</b><div><i class="${people[0].className}"></i><em>⇄</em><i class="${people[1].className}"></i></div>`);
         element.querySelectorAll("i").forEach((name, index) => {
           name.textContent = people[index].name;
         });
+        if (!cards) {
+          await wait2(SEAT_MS);
+          return;
+        }
         const points = people.map((person) => centerOf(person.seat()));
         people.forEach((person, index) => {
           const card = document.createElement("span");
@@ -5306,6 +5344,7 @@ Zugangscode: ${code}`;
   var CROWN = `<svg class="crown" viewBox="0 0 24 18" role="img" aria-label="Führt"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z"/></svg>`;
   var WIN_TAG = `<span class="win-tag">Stich!</span>`;
   var NEW_CARD_MS2 = 6e3;
+  var GLIDE_MS = 1100;
   var COVER_AFTER_MS = 2500;
   var ONLINE_STORAGE_KEY = "fraktionen-online-session-v1";
   var $ = (selector) => document.querySelector(selector);
@@ -5322,6 +5361,8 @@ Zugangscode: ${code}`;
   var sending = null;
   var connected = true;
   var wasWaitedFor = false;
+  var shownSeats = null;
+  var glide = null;
   var shownBids = [];
   var shownTrump = null;
   var shownSwap = null;
@@ -5450,7 +5491,7 @@ Zugangscode: ${code}`;
     if (game.phase !== "playing" || !isOwnTurn() || !holds(colorCard)) colorCard = null;
     if (!isPicking() || !holds(pickChoice)) pickChoice = null;
     if (game.phase !== "port" || !isOwnTurn()) takeChoice = null;
-    $("#round-indicator").textContent = `Runde ${game.round}/${game.rounds}${game.direction < 0 ? " · ↺ Reihenfolge umgekehrt" : ""}`;
+    $("#round-indicator").textContent = `Runde ${game.round}/${game.rounds}`;
     renderScores();
     markCardsOff(game.off);
     announceNewTrump();
@@ -5688,6 +5729,8 @@ Zugangscode: ${code}`;
     document.body.classList.remove("my-turn");
     shownTrick = null;
     portSeen = null;
+    shownSeats = null;
+    glide = null;
     shownTrump = null;
     shownSwap = null;
     shownHand = null;
@@ -5822,15 +5865,17 @@ Zugangscode: ${code}`;
   }
   function announceSwap() {
     const before = shownSwap;
-    const { traded, received } = game;
-    shownSwap = { traded: Boolean(traded), received: received.length };
+    const { traded, seatSwap, received } = game;
+    shownSwap = { traded: Boolean(traded), seatSwap: Boolean(seatSwap), received: received.length };
     if (!before) return;
+    const people = (pair) => [pair.playerIndex, pair.target].map((index) => ({
+      name: index === handIndex() ? "Du" : game.players[index].name,
+      className: `player-${index}`,
+      seat: () => index === handIndex() ? $("#hand-cards") : $(`#avatars .player-${index}`)
+    }));
+    if (seatSwap && !before.seatSwap) stage.trade("🔄 Platztausch", people(seatSwap), false);
     if (traded && !before.traded) {
-      stage.trade([traded.playerIndex, traded.target].map((index) => ({
-        name: index === handIndex() ? "Du" : game.players[index].name,
-        className: `player-${index}`,
-        seat: () => index === handIndex() ? $("#hand-cards") : $(`#avatars .player-${index}`)
-      })));
+      stage.trade("💰 Händler", people(traded), true);
     }
     for (const { card, from } of received.slice(before.received)) {
       const { className, html } = cardFace(card);
@@ -5906,10 +5951,11 @@ Zugangscode: ${code}`;
     const before = shownBids;
     shownBids = bids;
     for (let place = 0; place < count; place += 1) {
-      const index = (own + 1 + place) % game.players.length;
+      const index = game.order[(game.order.indexOf(own) + 1 + place) % game.order.length];
       const player = game.players[index];
       const seat = document.createElement("div");
       seat.className = `avatar player-${index} ${trickState(player)}`;
+      seat.dataset.player = String(index);
       seat.classList.toggle("active", isWaitedFor(index));
       seat.classList.toggle("winner", index === game.lastWinner);
       seat.classList.toggle("offline", player.connected === false);
@@ -5923,6 +5969,25 @@ Zugangscode: ${code}`;
       <span class="avatar-body"><b>${trickText(player, index)}</b><small>${player.score} P</small></span>
       <span class="avatar-name">${escapeHtml(player.connected === false ? "getrennt" : player.name)}</span>`;
       host.append(seat);
+    }
+    glideSeats(host);
+  }
+  function glideSeats(host) {
+    const before = shownSeats;
+    const places = new Map([...host.children].map((seat) => [seat.dataset.player, { x: seat.offsetLeft, y: seat.offsetTop }]));
+    shownSeats = { round: game.round, order: game.order.join(), places };
+    if (before && before.round === game.round && before.order !== shownSeats.order) glide = { from: before.places, start: Date.now() };
+    const passed = glide ? Date.now() - glide.start : GLIDE_MS;
+    if (passed >= GLIDE_MS || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      glide = null;
+      return;
+    }
+    for (const seat of host.children) {
+      const from = glide.from.get(seat.dataset.player);
+      const to = places.get(seat.dataset.player);
+      if (!from || from.x === to.x && from.y === to.y) continue;
+      const move = seat.animate([{ translate: `${from.x - to.x}px ${from.y - to.y}px` }, { translate: "0 0" }], { duration: GLIDE_MS, easing: "ease-in-out" });
+      move.currentTime = passed;
     }
   }
   function renderOwn() {
@@ -5952,6 +6017,7 @@ Zugangscode: ${code}`;
       bidding: !own ? `${active} sagt an` : blocked === null ? "Wie viele Stiche?" : `Wie viele Stiche? ${blocked} ist gesperrt.`,
       playing: colorCard ? `Welche Farbe hat ${getCard(colorCard).name}?` : `${who} dran`,
       adjustBid: own ? "Sphäre! Ändere deine Ansage" : `${active} ändert die Ansage`,
+      seat: own ? "Platztausch! Mit wem tauschst du den Platz?" : `${active} darf den Platz tauschen`,
       port: own ? "Weltraumhafen! Wähle Handkarte und Stichkarte" : `${active} darf verdeckt tauschen`,
       trade: own ? pickChoice ? "Händler! Mit wem tauschst du?" : "Händler! Wähle eine Handkarte zum Tauschen" : `${active} darf eine Karte tauschen`,
       pass: own ? `Wurmloch! Wähle eine Karte für ${game.players[nextPlayer(game, handIndex())].name}` : `Warte auf ${game.players.filter((_, index) => isWaitedFor(index)).map((player) => player.name).join(", ")}`,
@@ -6101,7 +6167,7 @@ Zugangscode: ${code}`;
     actionArea.replaceChildren();
     if (oldBid && !bidKey) flyAway(oldBid);
     const activeIndex = activePlayerIndex();
-    if (["chooseTrump", "bidding", "playing", "adjustBid", "port", "trade", "pass"].includes(game.phase) && activeIndex !== onlineRoom.playerIndex) {
+    if (["chooseTrump", "bidding", "playing", "adjustBid", "seat", "port", "trade", "pass"].includes(game.phase) && activeIndex !== onlineRoom.playerIndex) {
       return;
     }
     if (game.phase === "playing" && colorCard) renderFactionChoice();
@@ -6109,6 +6175,8 @@ Zugangscode: ${code}`;
       renderBidAction();
     } else if (game.phase === "chooseTrump") {
       renderTrumpChoice();
+    } else if (game.phase === "seat") {
+      renderSeatAction();
     } else if (game.phase === "port") {
       renderPortAction();
     } else if (game.phase === "trade") {
@@ -6247,13 +6315,21 @@ Zugangscode: ${code}`;
     swap.disabled = !pickChoice || !takeChoice;
     swapRow(swap, makeButton("Nicht tauschen", "secondary-button", () => sendMove("port", { cardId: null })));
   }
-  function renderTradeAction() {
-    const people = game.players.map((player, index) => {
-      const button = makeButton(player.name, `trade-person player-${index}`, () => sendMove("trade", { cardId: pickChoice, target: index }));
-      button.disabled = !pickChoice;
-      button.setAttribute("aria-label", `Mit ${player.name} tauschen`);
+  function personButtons(onChoose) {
+    const own = game.order.indexOf(handIndex());
+    return [...game.order.slice(own + 1), ...game.order.slice(0, own)].map((index) => {
+      const { name } = game.players[index];
+      const button = makeButton(name, `trade-person player-${index}`, () => onChoose(index));
+      button.setAttribute("aria-label", `Mit ${name} tauschen`);
       return button;
-    }).filter((_, index) => index !== handIndex());
+    });
+  }
+  function renderSeatAction() {
+    swapRow(...personButtons((target) => sendMove("seat", { target })), makeButton("Nicht tauschen", "secondary-button", () => sendMove("seat", { target: null })));
+  }
+  function renderTradeAction() {
+    const people = personButtons((target) => sendMove("trade", { cardId: pickChoice, target }));
+    for (const button of people) button.disabled = !pickChoice;
     swapRow(...people, makeButton("Nicht tauschen", "secondary-button", () => sendMove("trade", { cardId: null })));
   }
   function renderPassAction() {
@@ -6331,7 +6407,7 @@ Zugangscode: ${code}`;
       return game.passed[own] ? game.passed.indexOf(false) : own;
     }
     if (game.phase === "chooseTrump") return game.trumpChoice?.playerIndex;
-    if (game.phase === "port" || game.phase === "trade") return game.activeSwap?.playerIndex;
+    if (["seat", "port", "trade"].includes(game.phase)) return game.activeSwap?.playerIndex;
     if (game.phase === "adjustBid") return game.activeAdjust?.playerIndex;
     if (game.phase === "trickResult") return game.nextLeader;
     return game.turn;
