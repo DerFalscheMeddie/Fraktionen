@@ -41,7 +41,6 @@
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   color: var(--ink);
@@ -119,7 +118,7 @@ h2 {
 
 h1 {
   margin: 12px 0 12px;
-  font-size: clamp(44px, 11vw, 72px);
+  font-size: clamp(min(44px, 14vw), 11vw, 72px);
   font-weight: 700;
   letter-spacing: -0.07em;
   line-height: 1;
@@ -429,7 +428,7 @@ h1 span {
   background: rgba(167, 228, 196, 0.07);
   cursor: pointer;
   font-family: "Space Grotesk", sans-serif;
-  font-size: 29px;
+  font-size: min(29px, 8.4vw);
   font-weight: 700;
   letter-spacing: 0.16em;
 }
@@ -453,6 +452,7 @@ h1 span {
 
 .lobby-players {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   margin-bottom: 16px;
   text-align: left;
@@ -471,8 +471,14 @@ h1 span {
   font-size: 12px;
 }
 
+.lobby-player b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .lobby-player span {
   display: grid;
+  flex: none;
   width: 25px;
   height: 25px;
   place-items: center;
@@ -637,6 +643,48 @@ h1 span {
   cursor: default;
 }
 
+/* Sehr schmale Ansicht, etwa ein Handy mit stark vergrößerter Anzeige */
+@media (max-width: 300px) {
+  .setup-screen,
+  .online-lobby {
+    width: calc(100% - 16px);
+  }
+
+  .online-card,
+  .online-lobby {
+    padding: 16px 12px;
+  }
+
+  .setup-screen .primary-button,
+  .setup-screen .secondary-button {
+    padding: 6px 10px;
+    white-space: normal;
+  }
+
+  .round-choice {
+    gap: 4px;
+  }
+
+  .setup-screen .round-choice button {
+    width: 42px;
+    padding: 0;
+    flex: none;
+  }
+
+  .round-choice p {
+    min-width: 0;
+  }
+
+  .lobby-player {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+  }
+
+  .join-divider {
+    white-space: normal;
+  }
+}
+
 </style>
     <style>
 /* Anpassungen für Handys und die App. Lädt nach styles.css. */
@@ -758,6 +806,7 @@ html.in-game,
   max-width: none;
   min-height: 0;
   margin: 0;
+  overflow: hidden;
 }
 
 body {
@@ -767,10 +816,12 @@ body {
 </style>
     <style>
 /* Spielansicht nach der Designvorlage, gleich für Handy und PC.
-   --a ist die Breite einer Spielfigur, --w die Breite einer Karte. */
+   --a ist die Breite einer Spielfigur, --w die Breite einer Karte.
+   Maße und Abfragen richten sich nach der Spielansicht (cqw, cqh, @container), nicht nach dem Fenster:
+   screen-fit.js legt sie auf kleinen oder gezoomten Bildschirmen größer an und verkleinert sie im Ganzen. */
 
 .game-screen {
-  --a: clamp(44px, min(15.5vw, 9dvh), 84px);
+  container: game / size;
   position: relative;
   display: flex;
   width: 100%;
@@ -779,6 +830,10 @@ body {
   flex-direction: column;
   overflow: hidden;
   touch-action: none;
+}
+
+.game-screen > * {
+  --a: clamp(44px, min(15.5cqw, 9cqh), 84px);
 }
 
 .player-0 { --player: #f0994a; }
@@ -1866,7 +1921,7 @@ body {
 }
 
 /* Handy im Querformat: Figuren und Tisch rücken zusammen */
-@media (max-height: 480px) {
+@container game (max-height: 480px) {
   .topbar {
     position: absolute;
     z-index: 7;
@@ -1880,7 +1935,7 @@ body {
     pointer-events: auto;
   }
 
-  .game-screen {
+  .game-screen > * {
     --a: 50px;
   }
 
@@ -1935,7 +1990,7 @@ body {
 }
 
 /* Niedrige Handys: Auswahl kleiner und nach unten, damit die Namen frei bleiben */
-@media (min-height: 481px) and (max-height: 720px) and (max-width: 480px) {
+@container game (min-height: 481px) and (max-height: 720px) and (max-width: 480px) {
   [data-phase="bidding"] .action-area {
     justify-content: safe flex-end;
   }
@@ -1959,7 +2014,7 @@ body {
 }
 
 /* Lange Partien auf kleinen Bildschirmen: Die Ansage braucht den Platz bis zur Punktezeile. */
-@media (min-height: 481px) and (max-width: 480px) {
+@container game (min-height: 481px) and (max-width: 480px) {
   .game-screen:has(.bid-choices.many) .own-row {
     margin-top: -56px;
   }
@@ -1978,7 +2033,7 @@ body {
   }
 }
 
-@media (max-height: 480px) {
+@container game (max-height: 480px) {
   .bid-choices.many {
     max-width: 408px;
     gap: 4px;
@@ -1990,7 +2045,7 @@ body {
   }
 }
 
-@media (max-height: 480px) {
+@container game (max-height: 480px) {
   .trump-choice {
     display: flex;
   }
@@ -2011,7 +2066,7 @@ body {
   }
 }
 
-@media (min-height: 481px) and (max-height: 600px) and (max-width: 480px) {
+@container game (min-height: 481px) and (max-height: 600px) and (max-width: 480px) {
   .bid-choices:not(.many) {
     gap: 5px;
   }
@@ -2022,7 +2077,7 @@ body {
   }
 }
 
-@media (min-height: 481px) and (max-height: 600px) and (max-width: 480px) {
+@container game (min-height: 481px) and (max-height: 600px) and (max-width: 480px) {
   .bid-action:has(.many) {
     gap: 4px;
   }
@@ -2035,6 +2090,80 @@ body {
     width: 29px;
     height: 29px;
     font-size: 15px;
+  }
+}
+
+/* Die Wertung mit sechs Personen soll ganz zu sehen sein. */
+[data-phase="roundEnd"] .action-area {
+  max-height: none;
+}
+
+@container game (max-height: 480px) {
+  [data-phase="roundEnd"] .action-area {
+    gap: 6px;
+  }
+
+  .round-summary {
+    width: min(100%, 720px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .round-summary > div {
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+}
+
+@container game (min-width: 700px) and (min-height: 481px) {
+  .bid-choices.many {
+    max-width: 660px;
+  }
+}
+
+/* Kartenübersicht auf sehr schmaler Ansicht: Text unter der Karte */
+@media (max-width: 240px) {
+  .guide-list li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .card-guide {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Querformat am Handy: Knöpfe neben den Stich statt darüber */
+@container game (max-height: 480px) {
+  .arena:has(.action-area > .primary-button, .adjust-choices, [data-card], .swap-choices):not(:has(.trade-person)) .trick-cards {
+    margin: 0 300px 0 0;
+  }
+
+  .arena:has(.action-area > .primary-button, .adjust-choices, [data-card], .swap-choices):not(:has(.trade-person)) .action-area {
+    justify-content: center;
+    padding-left: 270px;
+  }
+
+  [data-phase="roundEnd"] .arena:has(.action-area > .primary-button) .action-area:not(:empty),
+  [data-phase="gameEnd"] .arena:has(.action-area > .primary-button) .action-area:not(:empty) {
+    justify-content: safe center;
+    padding-left: 8px;
+  }
+}
+
+/* Die Ansage reicht teils bis neben die Punkte, der Knopf dort bleibt trotzdem antippbar. */
+.action-area:has(.bid-action) {
+  pointer-events: none;
+}
+
+.bid-action:not(.leaving) button {
+  pointer-events: auto;
+}
+
+/* Der Stich liegt dann links, der Hinweistext rückt nach rechts daneben. */
+@container game (max-height: 480px) {
+  .arena:has(.adjust-choices, [data-card], .swap-choices):not(:has(.trade-person)) + .own-row .status {
+    padding-left: 215px;
   }
 }
 
@@ -4344,20 +4473,43 @@ Zugangscode: ${code}`;
         onPlay(card.id);
       } else raise(card.id);
     });
-    new ResizeObserver(layout).observe(host);
-    window.addEventListener("resize", layout);
+    const observer = new ResizeObserver(layout);
+    observer.observe(host);
+    observer.observe(host.parentElement);
     return { update, clear, raised: () => raisedId };
   }
 
   // spiel/screen-fit.js
+  var PORTRAIT = { width: 360, height: 600 };
+  var LANDSCAPE = { width: 720, height: 740 };
+  var FLAT = { width: 720, height: 340 };
+  var FLAT_UP_TO = 480;
   function fitToScreen(gameScreen2) {
     const root = document.documentElement;
+    const shell = gameScreen2.parentElement;
     const playing = () => !gameScreen2.classList.contains("hidden");
+    function space() {
+      const style = getComputedStyle(shell);
+      return {
+        width: shell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        height: shell.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+      };
+    }
     function fit() {
+      const { style } = gameScreen2;
+      if (!playing()) return;
+      const { width, height } = space();
+      if (width <= 0 || height <= 0) return;
+      const least = width <= height ? PORTRAIT : height <= FLAT_UP_TO ? FLAT : LANDSCAPE;
+      const shrink = Math.min(1, width / least.width, height / least.height);
+      style.width = shrink < 1 ? `${width / shrink}px` : "";
+      style.height = shrink < 1 ? `${height / shrink}px` : "";
       const view = window.visualViewport;
-      const zoomed = playing() && view && view.scale > 1.01;
-      gameScreen2.style.transformOrigin = "0 0";
-      gameScreen2.style.transform = zoomed ? `translate(${view.offsetLeft}px, ${view.offsetTop}px) scale(${1 / view.scale})` : "";
+      const zoomed = view && view.scale > 1.01;
+      const move = zoomed ? `translate(${view.offsetLeft}px, ${view.offsetTop}px) ` : "";
+      const scale = zoomed ? shrink / view.scale : shrink;
+      style.transformOrigin = "0 0";
+      style.transform = scale < 1 ? `${move}scale(${scale})` : "";
     }
     new MutationObserver(() => {
       if (root.classList.contains("in-game") === playing()) return;
@@ -4365,6 +4517,7 @@ Zugangscode: ${code}`;
       if (playing()) window.scrollTo(0, 0);
       fit();
     }).observe(gameScreen2, { attributes: true, attributeFilter: ["class"] });
+    new ResizeObserver(fit).observe(shell);
     window.visualViewport?.addEventListener("resize", fit);
     window.visualViewport?.addEventListener("scroll", fit);
     document.addEventListener("gesturestart", (event) => event.preventDefault());
