@@ -694,7 +694,7 @@ h1 span {
   place-items: center;
   color: #14202b;
   border-radius: 6px;
-  background: #f4f6f7;
+  background: linear-gradient(155deg, #97a4ae, #6f7d88 50%, #4e5b67);
   font-size: 17px;
   font-style: normal;
 }
@@ -1313,6 +1313,16 @@ body {
   font-weight: 700;
 }
 
+.played-card.is-new:has(.face-down) {
+  animation: card-turn 420ms ease-out both;
+}
+
+@keyframes card-turn {
+  from {
+    transform: perspective(500px) rotateY(180deg);
+  }
+}
+
 @keyframes card-in {
   from {
     opacity: 0;
@@ -1384,19 +1394,20 @@ body {
   white-space: nowrap;
 }
 
-/* Farblose Karten sind weiß. */
+/* Farblose Karten sind grau. */
 .card.plain {
-  --suit: #c9d3d9;
-  color: #1b2935;
-  border-color: #c9d3d9;
-  background: linear-gradient(150deg, #fff, #e6ecef);
+  --suit: #a3b0ba;
+  color: #fff;
+  border-color: #a3b0ba;
+  background: linear-gradient(155deg, #97a4ae, #6f7d88 50%, #4e5b67);
 }
 
 .card.special-blackhole .card-symbol {
+  color: #0a1119;
   font-size: calc(var(--w) * 1.05);
 }
 
-/* Über den Weltraumhafen verdeckt abgelegte Karte */
+/* Umgedrehte Karte im Stich nach dem Weltraumhafen */
 .card.face-down {
   border-color: #f4f2eb;
   background: repeating-linear-gradient(45deg, #3d5568 0 6px, #24384a 6px 12px);
@@ -2960,6 +2971,8 @@ body.my-turn::after {
       pendingTrade: null,
       pendingPass: false,
       passCards: null,
+      coveredBy: null,
+      // Wer den Stich nach dem Weltraumhafen als Einzige noch offen sieht
       traded: null,
       // Wer mit wem über den Händler getauscht hat. Für alle sichtbar, die Karten nicht.
       received: null,
@@ -3193,13 +3206,13 @@ body.my-turn::after {
   }
   function swapWithTrick(state, playerIndex, cardId = null, takeId = null) {
     readSwap(state, "port", playerIndex);
+    state.coveredBy = playerIndex;
+    state.message += ` ${state.players[playerIndex].name} durfte verdeckt tauschen.`;
     if (cardId !== null) {
       const play = state.trick.find(({ card }) => card.id === takeId && card.kind !== "port");
       if (!play) throw new Error("Wähle eine andere Karte aus dem Stich.");
       const taken = { ...getCard(takeId) };
       play.card = replaceInHand(state.players[playerIndex], cardId, taken);
-      play.hiddenBy = playerIndex;
-      state.message += ` ${state.players[playerIndex].name} nimmt ${taken.name} und legt dafür verdeckt eine Karte ab.`;
     }
     state.activeSwap = null;
     settleTrick(state);
@@ -3282,6 +3295,7 @@ body.my-turn::after {
   function continueAfterTrick(state) {
     if (state.phase !== "trickResult") throw new Error("Es gibt keinen Stich fortzusetzen.");
     state.trick = [];
+    state.coveredBy = null;
     state.traded = null;
     state.received = null;
     state.lastWinner = null;
@@ -3299,6 +3313,9 @@ body.my-turn::after {
     state.round += 1;
     state.starter = (state.starter + 1) % state.players.length;
     return startRound(state);
+  }
+  function faceDown(playerIndex) {
+    return { id: `verdeckt-${playerIndex}`, name: "Verdeckte Karte", kind: "facedown", value: null, faction: null, description: "Nach dem Weltraumhafen liegt der Stich verdeckt." };
   }
   function factionName(id) {
     return FACTIONS.find((faction) => faction.id === id)?.name ?? "Unbekannt";
@@ -3321,7 +3338,7 @@ body.my-turn::after {
         { id: "hain", name: "Hain", symbol: "✿", color: "grove" },
         { id: "sturm", name: "Sturm", symbol: "✦", color: "gale" }
       ];
-      RULES_VERSION = 10;
+      RULES_VERSION = 11;
       MIN_PLAYERS = 3;
       MAX_PLAYERS = 8;
       MAX_VALUES = [12, 15];
@@ -3424,7 +3441,7 @@ body.my-turn::after {
           kind: "port",
           count: 1,
           symbol: "🚀",
-          description: "Schwächer als das Kätzchen. Nach dem Stich darfst du eine Handkarte verdeckt gegen eine andere Karte aus dem Stich tauschen."
+          description: "Schwächer als das Kätzchen. Nach dem Stich darfst du eine Handkarte gegen eine andere Karte aus dem Stich tauschen. Der Stich wird dafür umgedreht."
         },
         {
           id: "haendler",
@@ -4011,11 +4028,8 @@ body.my-turn::after {
         received,
         // Nur die Karten, die diese Person selbst bekommen hat.
         off: state.off,
-        trick: state.trick.map((play) => {
-          const { playerIndex: owner, hiddenBy = null } = play;
-          if (hiddenBy !== null && hiddenBy !== playerIndex) return { hidden: true, playerIndex: owner };
-          return { cardId: play.card.id, faction: play.card.faction, copied: play.card.copied ?? null, playerIndex: owner, auto: play.auto === true };
-        }),
+        // Nach dem Weltraumhafen verlässt der Stich das Host-Gerät nur noch zu der Person, die tauschen durfte.
+        trick: state.trick.map((play) => state.coveredBy !== null && state.coveredBy !== playerIndex ? { hidden: true, playerIndex: play.playerIndex } : { cardId: play.card.id, faction: play.card.faction, copied: play.card.copied ?? null, playerIndex: play.playerIndex, auto: play.auto === true }),
         players: state.players.map((player, index) => ({
           id: index,
           name: player.name,
@@ -4625,8 +4639,8 @@ body.my-turn::after {
   function readFaction(id) {
     return FACTIONS.some((entry) => entry.id === id) ? id : null;
   }
-  function readPlayedCard({ cardId, faction, copied, hidden }) {
-    if (hidden === true) return FACE_DOWN;
+  function readPlayedCard({ cardId, faction, copied, hidden, playerIndex }) {
+    if (hidden === true) return faceDown(Number.isInteger(playerIndex) ? playerIndex : 0);
     const card = getCard(cardId);
     if (card?.kind === "copycat" && copied) return asCopy(card, getCard(copied), readFaction(faction));
     if (!card?.choosesFaction || !readFaction(faction)) return card;
@@ -4714,7 +4728,7 @@ body.my-turn::after {
       }
     };
   }
-  var import_meta, CODE_ALPHABET, PEER_PREFIX, HOSTED_KEY, SEATS_KEY, PING_MS, LOST_MS, CONNECT_TIMEOUT_MS, RETRY_MS2, ANSWER_MS, HANDOVER_TIMEOUT_MS, PHASES, wait, peerJs, FACE_DOWN;
+  var import_meta, CODE_ALPHABET, PEER_PREFIX, HOSTED_KEY, SEATS_KEY, PING_MS, LOST_MS, CONNECT_TIMEOUT_MS, RETRY_MS2, ANSWER_MS, HANDOVER_TIMEOUT_MS, PHASES, wait, peerJs;
   var init_online_client = __esm({
     "spiel/online-client.js"() {
       init_game();
@@ -4737,7 +4751,6 @@ body.my-turn::after {
       wait = (ms) => new Promise((resolve) => {
         setTimeout(resolve, ms);
       });
-      FACE_DOWN = { id: "verdeckt", name: "Verdeckte Karte", kind: "facedown", value: null, faction: null, description: "Getauscht über den Weltraumhafen." };
     }
   });
 
@@ -4779,7 +4792,7 @@ body.my-turn::after {
       card.kind
     );
     const colors = FACTIONS.map((faction) => `<span class="faction-chip ${faction.color}"><span>${faction.symbol}</span> ${faction.name}</span>`).join("");
-    return `<p class="guide-count">Bis zu ${getCardDefinitions(FULL_DECK_FROM).length} Karten, je nach Auswahl im Raum. Farblose Karten sind weiß. Bunt sind die, bei denen du eine Farbe wählst.</p>
+    return `<p class="guide-count">Bis zu ${getCardDefinitions(FULL_DECK_FROM).length} Karten, je nach Auswahl im Raum. Farblose Karten sind grau. Bunt sind die, bei denen du eine Farbe wählst.</p>
     <ul class="guide-list">
       ${guideRow({ kind: "number", faction: "flut", value: MAX_VALUE, name: "" }, `Zahlenkarten <small>4 Farben, je 1 bis ${MAX_VALUES.join(" oder ")}</small>`, "Wie weit sie gehen, steht im Raum. Die höhere Zahl gewinnt. Trumpf schlägt alle anderen Farben.")}
     </ul>
@@ -4806,7 +4819,7 @@ body.my-turn::after {
       <li><b>Sphäre:</b> Die Ansage bleibt zwischen 0 und der Zahl der Karten in dieser Runde.</li>
       <li><b>Nachahmer:</b> Er kopiert, wie stark die Trumpfkarte ist, aber nicht ihre Wirkung. Gibt es keine Trumpfkarte, zählt er wie ein Kätzchen.</li>
       <li><b>Schatzplanet:</b> Sind alle Karten verteilt, liegt keine Trumpfkarte zum Tauschen aus. Dann bleibt er auf der Hand, du bestimmst trotzdem den Trumpf, und er zählt wie ein Kätzchen.</li>
-      <li><b>Weltraumhafen und Händler:</b> Du musst nicht tauschen. Welche Karte du mit dem Weltraumhafen in den Stich legst, siehst nur du. Im letzten Stich einer Runde passiert nichts.</li>
+      <li><b>Weltraumhafen und Händler:</b> Du musst nicht tauschen. Beim Weltraumhafen wird der Stich für alle anderen umgedreht. Ob und was du tauschst, siehst nur du. Im letzten Stich einer Runde passiert nichts.</li>
       <li><b>Nach dem Stich:</b> Er bleibt 3 Sekunden liegen, nach einem Tausch 5, und wer ihn gewonnen hat, ist hervorgehoben. Danach geht es von selbst weiter.</li>
       <li><b>Wurmloch:</b> Alle wählen gleichzeitig. Im letzten Stich einer Runde passiert nichts, weil niemand mehr Karten hat.</li>
       <li><b>Punkte:</b> Ansage getroffen: 8 + 2 × Ansage. Daneben: −3 je Stich Unterschied.</li>
@@ -5293,6 +5306,7 @@ Zugangscode: ${code}`;
   var CROWN = `<svg class="crown" viewBox="0 0 24 18" role="img" aria-label="Führt"><path d="M2 16 1 4l6 5 5-8 5 8 6-5-1 12z"/></svg>`;
   var WIN_TAG = `<span class="win-tag">Stich!</span>`;
   var NEW_CARD_MS2 = 6e3;
+  var COVER_AFTER_MS = 2500;
   var ONLINE_STORAGE_KEY = "fraktionen-online-session-v1";
   var $ = (selector) => document.querySelector(selector);
   var setupScreen = $("#setup-screen");
@@ -5314,6 +5328,7 @@ Zugangscode: ${code}`;
   var shownHand = null;
   var newCards = /* @__PURE__ */ new Map();
   var newCardTimer = null;
+  var portSeen = null;
   var shownTrick = null;
   var turnEnds = null;
   var turnTimer = null;
@@ -5672,6 +5687,7 @@ Zugangscode: ${code}`;
     wasWaitedFor = false;
     document.body.classList.remove("my-turn");
     shownTrick = null;
+    portSeen = null;
     shownTrump = null;
     shownSwap = null;
     shownHand = null;
@@ -5936,7 +5952,7 @@ Zugangscode: ${code}`;
       bidding: !own ? `${active} sagt an` : blocked === null ? "Wie viele Stiche?" : `Wie viele Stiche? ${blocked} ist gesperrt.`,
       playing: colorCard ? `Welche Farbe hat ${getCard(colorCard).name}?` : `${who} dran`,
       adjustBid: own ? "Sphäre! Ändere deine Ansage" : `${active} ändert die Ansage`,
-      port: own ? "Weltraumhafen! Wähle Handkarte und Stichkarte" : `${active} darf eine Karte aus dem Stich nehmen`,
+      port: own ? "Weltraumhafen! Wähle Handkarte und Stichkarte" : `${active} darf verdeckt tauschen`,
       trade: own ? pickChoice ? "Händler! Mit wem tauschst du?" : "Händler! Wähle eine Handkarte zum Tauschen" : `${active} darf eine Karte tauschen`,
       pass: own ? `Wurmloch! Wähle eine Karte für ${game.players[nextPlayer(game, handIndex())].name}` : `Warte auf ${game.players.filter((_, index) => isWaitedFor(index)).map((player) => player.name).join(", ")}`,
       trickResult: game.message
@@ -5992,15 +6008,30 @@ Zugangscode: ${code}`;
   function isPicking() {
     return ["pass", "port", "trade"].includes(game.phase) && isOwnTurn();
   }
+  function isTrickCovered() {
+    if (game.phase !== "port" || isOwnTurn()) {
+      portSeen = null;
+      return false;
+    }
+    if (portSeen === null) {
+      portSeen = Date.now();
+      setTimeout(() => {
+        if (game) render();
+      }, COVER_AFTER_MS + 20);
+    }
+    return Date.now() - portSeen >= COVER_AFTER_MS;
+  }
   function renderTrick() {
     const host = $("#trick-cards");
     host.replaceChildren();
     const before = shownTrick;
-    shownTrick = new Set(game.trick.map(({ card }) => card.id));
-    const late = game.trick.find((play) => play.auto && before && !before.has(play.card.id));
+    const covered = isTrickCovered();
+    const trick = covered ? game.trick.map((play) => ({ ...play, card: faceDown(play.playerIndex) })) : game.trick;
+    shownTrick = new Set(trick.map(({ card }) => card.id));
+    const late = trick.find((play) => play.auto && before && !before.has(play.card.id));
     if (late) announceAutoPlay(late);
     host.style.setProperty("--count", String(game.trick.length));
-    game.trick.forEach(({ card, playerIndex }, index) => {
+    trick.forEach(({ card, playerIndex }, index) => {
       const wrapper = document.createElement("div");
       wrapper.className = `played-card player-${playerIndex} ${before?.has(card.id) ? "" : "is-new"}`;
       wrapper.classList.toggle("winner", playerIndex === game.lastWinner);
