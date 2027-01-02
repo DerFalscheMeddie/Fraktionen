@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#101b29" />
     <meta
       name="description"
-      content="Ein taktisches Fraktionen-Stichspiel für 3 bis 6 Personen."
+      content="Ein taktisches Fraktionen-Stichspiel für 3 bis 8 Personen."
     />
     <title>Fraktionen – Das Stichspiel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -610,6 +610,43 @@ h1 span {
 }
 
 /* Rundenzahl in der Lobby */
+.deck-choice {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+  font-size: 15px;
+  text-align: center;
+}
+
+.deck-choice > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.deck-choice small {
+  color: #9eacb4;
+  font-size: 12px;
+}
+
+.deck-choice button {
+  padding: 0 8px;
+}
+
+.deck-choice button[aria-pressed="true"] {
+  color: #12222a;
+  border-color: var(--mint);
+  background: var(--mint);
+}
+
+.deck-choice button:disabled {
+  cursor: default;
+}
+
+.deck-choice button:disabled:not([aria-pressed="true"]) {
+  opacity: 0.35;
+}
+
 .round-choice {
   display: flex;
   align-items: center;
@@ -842,6 +879,21 @@ body {
 .player-3 { --player: #62b873; }
 .player-4 { --player: #5f9be6; }
 .player-5 { --player: #cf86d8; }
+.player-6 { --player: #41c4c6; }
+.player-7 { --player: #efe29a; }
+
+/* Zu siebt und zu acht rücken die Figuren enger zusammen. */
+.game-screen.crowded > * {
+  --a: clamp(44px, min(12.6cqw, 9cqh), 84px);
+}
+
+.crowded .avatar {
+  left: calc(50% + 41.5% * var(--side));
+}
+
+.crowded .avatar-name {
+  max-width: calc(var(--a) * 1.08);
+}
 
 .topbar {
   display: flex;
@@ -1146,9 +1198,9 @@ body {
   transform: rotate(var(--tilt));
 }
 
-/* Ab vier Karten liegen sie übereinander, der Wert links bleibt frei. */
+/* Ab drei Karten liegen sie übereinander, der Wert links bleibt frei. */
 .played-card + .played-card {
-  margin-left: calc((var(--count) - 2) * var(--w) * -0.1);
+  margin-left: calc(min(var(--count) - 2, 4) * var(--w) * -0.1);
 }
 
 .played-card.is-new {
@@ -1944,6 +1996,15 @@ body {
     top: calc(var(--a) * (0.2 + 0.5 * var(--drop)));
   }
 
+  .game-screen.crowded > * {
+    --a: 50px;
+  }
+
+  /* Rechts außen bleibt Platz für die Trumpfkarte. */
+  .crowded .avatar {
+    left: calc(50% + 35% * var(--side));
+  }
+
   .bid-action {
     display: flex;
   }
@@ -2093,7 +2154,7 @@ body {
   }
 }
 
-/* Die Wertung mit sechs Personen soll ganz zu sehen sein. */
+/* Die Wertung mit allen Personen soll ganz zu sehen sein. */
 [data-phase="roundEnd"] .action-area {
   max-height: none;
 }
@@ -2167,6 +2228,49 @@ body {
   }
 }
 
+/* Viele Ansagen auf niedrigen PC-Fenstern: nach unten rücken, damit die Namen frei bleiben. */
+@container game (min-width: 700px) and (min-height: 481px) and (max-height: 860px) {
+  .action-area:has(.bid-choices.many) {
+    justify-content: safe flex-end;
+  }
+
+  .bid-choices.many {
+    max-width: 500px;
+  }
+
+  .bid-action:has(.many) .trump {
+    --w: 38px;
+  }
+
+  .bid-action:has(.many) .trump small {
+    display: none;
+  }
+}
+
+/* Viele Ansagen auf schmalen Handys: Trumpf und Knopf passen zwischen Punkte und Stiche. */
+@container game (min-height: 481px) and (max-width: 480px) {
+  .bid-action:has(.many) .bid-confirm {
+    gap: 10px;
+    transform: translateX(10px);
+  }
+
+  .bid-action:has(.many) .primary-button {
+    padding: 0 14px;
+  }
+}
+
+/* 28 Ansagen in der längsten Partie zu dritt: zehn statt neun je Zeile, damit es drei Zeilen bleiben. */
+@container game (min-height: 481px) and (max-width: 480px) {
+  .bid-choices.many:has(:nth-child(28)) {
+    gap: 3px;
+  }
+
+  .bid-choices.many:has(:nth-child(28)) .bid-choice {
+    width: 30px;
+    height: 30px;
+  }
+}
+
 </style>
     
   </head>
@@ -2205,7 +2309,7 @@ body {
           <div id="open-rooms" class="open-rooms with-open-rooms" aria-live="polite"></div>
           <p id="online-status" class="online-status" role="status"></p>
           <p id="online-error" class="online-error hidden" role="alert"></p>
-          <p class="fine-print">3 bis 6 Personen · Rundenzahl wählst du im Raum<br />Wer den Raum erstellt, muss das Spiel geöffnet lassen.</p>
+          <p class="fine-print">3 bis 8 Personen · Rundenzahl wählst du im Raum<br />Wer den Raum erstellt, muss das Spiel geöffnet lassen.</p>
         </section>
 
         <section id="online-lobby" class="online-lobby hidden">
@@ -2219,6 +2323,21 @@ body {
           <button id="share-invite" class="secondary-button online-wide" type="button">Link verschicken</button>
           <p id="lobby-message" class="lobby-message">Warte auf Mitspielende …</p>
           <div id="lobby-players" class="lobby-players"></div>
+          <div class="deck-choice" role="group" aria-labelledby="deck-title">
+            <b id="deck-title">Zahlenkarten</b>
+            <div>
+              <button class="secondary-button" type="button" data-max-value="12">1 bis 12</button>
+              <button class="secondary-button" type="button" data-max-value="15">1 bis 15</button>
+            </div>
+          </div>
+          <div class="deck-choice" role="group" aria-labelledby="extras-title">
+            <b id="extras-title">Overlords und Kätzchen</b>
+            <div>
+              <button class="secondary-button" type="button" data-extras="false">je 4</button>
+              <button class="secondary-button" type="button" data-extras="true">je 6</button>
+            </div>
+            <small id="deck-note"></small>
+          </div>
           <div class="round-choice">
             <button id="fewer-rounds" class="secondary-button" type="button" aria-label="Weniger Runden">−</button>
             <p aria-live="polite"><b id="round-count"></b><small id="round-limit"></small></p>
@@ -2226,7 +2345,7 @@ body {
           </div>
           <button id="start-online-game" class="primary-button online-wide" type="button">Spiel starten</button>
           <button class="text-button open-guide" type="button">Alle Karten und Regeln</button>
-          <p class="fine-print">Mindestens 3 und höchstens 6 Personen</p>
+          <p class="fine-print">Mindestens 3 und höchstens 8 Personen</p>
         </section>
 
         <button class="secondary-button open-guide setup-guide" type="button">Alle Karten und Regeln</button>
@@ -2324,36 +2443,45 @@ body {
       if (ids.has(card.id)) throw new Error(`Kartendefinition "${card.id}" ist doppelt.`);
       ids.add(card.id);
       if (card.kind === "number") {
-        if (!FACTIONS.some((faction) => faction.id === card.faction) || !Number.isInteger(card.value) || card.value < 1 || card.value > 12) {
+        if (!FACTIONS.some((faction) => faction.id === card.faction) || !Number.isInteger(card.value) || card.value < 1 || card.value > MAX_VALUE) {
           throw new Error(`Ungültige nummerierte Karte "${card.id}".`);
         }
       } else {
         if (card.faction !== null || !Object.hasOwn(EFFECT_REGISTRY, card.kind)) {
           throw new Error(`Ungültige Sonderkarte "${card.id}": Sonderkarten müssen fraktionslos sein und einen registrierten Effekt haben.`);
         }
-        if (card.choosesFaction && (Number.isInteger(card.value) || !(card.value > 1 && card.value < 12))) {
+        if (card.choosesFaction && (Number.isInteger(card.value) || !(card.value > 1 && card.value < MAX_VALUE))) {
           throw new Error(`Ungültige Sonderkarte "${card.id}": Der Wert muss zwischen zwei Zahlenkarten liegen.`);
         }
       }
     }
     return true;
   }
-  function maxRounds(playerCount) {
-    return Math.floor(CARD_DEFINITIONS.length / playerCount);
+  function maxRounds(playerCount, maxValue = MAX_VALUE, extras = false) {
+    return Math.floor(deckFor(playerCount, maxValue, extras).length / playerCount);
   }
-  function createGame(playerNames, { rounds = DEFAULT_ROUNDS } = {}) {
+  function deckFor(playerCount, maxValue, extras) {
+    return CARD_DEFINITIONS.filter((card) => card.kind === "number" ? card.value <= maxValue : !card.extra || extras || playerCount >= FULL_DECK_FROM);
+  }
+  function createGame(playerNames, { rounds = DEFAULT_ROUNDS, maxValue = MAX_VALUE, extras = false } = {}) {
     const names = playerNames.map((name) => name.trim()).filter(Boolean);
-    if (names.length < 3 || names.length > 6) {
-      throw new Error("Ein Spiel braucht 3 bis 6 Personen.");
+    if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) {
+      throw new Error(`Ein Spiel braucht ${MIN_PLAYERS} bis ${MAX_PLAYERS} Personen.`);
     }
     if (new Set(names.map((name) => name.toLocaleLowerCase("de"))).size !== names.length) {
       throw new Error("Bitte verwende unterschiedliche Namen.");
     }
-    if (!Number.isInteger(rounds) || rounds < 1 || rounds > maxRounds(names.length)) {
-      throw new Error(`Mit ${names.length} Personen sind 1 bis ${maxRounds(names.length)} Runden möglich.`);
+    if (!MAX_VALUES.includes(maxValue) || names.length >= FULL_DECK_FROM && maxValue !== MAX_VALUE) {
+      throw new Error(`Mit ${names.length} Personen sind Zahlenkarten von 1 bis ${maxValue} nicht möglich.`);
+    }
+    const limit = maxRounds(names.length, maxValue, extras);
+    if (!Number.isInteger(rounds) || rounds < 1 || rounds > limit) {
+      throw new Error(`Mit ${names.length} Personen sind 1 bis ${limit} Runden möglich.`);
     }
     return startRound({
       rounds,
+      maxValue,
+      extras,
       players: names.map((name, index) => ({
         id: index,
         name,
@@ -2368,8 +2496,8 @@ body {
       history: []
     });
   }
-  function makeDeck() {
-    return CARD_DEFINITIONS.map((definition) => ({ ...definition }));
+  function makeDeck({ players, maxValue, extras }) {
+    return deckFor(players.length, maxValue, extras).map((definition) => ({ ...definition }));
   }
   function shuffle(cards) {
     for (let index = cards.length - 1; index > 0; index -= 1) {
@@ -2379,7 +2507,7 @@ body {
     return cards;
   }
   function startRound(state) {
-    const deck = shuffle(makeDeck());
+    const deck = shuffle(makeDeck(state));
     const players = state.players.map((player) => ({
       ...player,
       hand: [],
@@ -2758,10 +2886,10 @@ body {
   function getSpecialTypes() {
     return SPECIAL_TYPES.map((card) => ({ value: null, choosesFaction: false, ...card }));
   }
-  function getCardDefinitions() {
-    return CARD_DEFINITIONS.map((card) => ({ ...card }));
+  function getCardDefinitions(playerCount = MIN_PLAYERS, maxValue = MAX_VALUE, extras = false) {
+    return deckFor(playerCount, maxValue, extras).map((card) => ({ ...card }));
   }
-  var FACTIONS, RULES_VERSION, DEFAULT_ROUNDS, STRICT_BIDS_FROM, SPECIAL_TYPES, CARD_DEFINITIONS, EFFECT_REGISTRY, CARD_ORDER, WEAK_RANKS;
+  var FACTIONS, RULES_VERSION, MIN_PLAYERS, MAX_PLAYERS, MAX_VALUES, MAX_VALUE, FULL_DECK_FROM, DEFAULT_ROUNDS, STRICT_BIDS_FROM, SPECIAL_TYPES, CARD_DEFINITIONS, EFFECT_REGISTRY, CARD_ORDER, WEAK_RANKS;
   var init_game = __esm({
     "spiel/game.js"() {
       FACTIONS = [
@@ -2770,7 +2898,12 @@ body {
         { id: "hain", name: "Hain", symbol: "✿", color: "grove" },
         { id: "sturm", name: "Sturm", symbol: "✦", color: "gale" }
       ];
-      RULES_VERSION = 5;
+      RULES_VERSION = 8;
+      MIN_PLAYERS = 3;
+      MAX_PLAYERS = 8;
+      MAX_VALUES = [12, 15];
+      MAX_VALUE = 15;
+      FULL_DECK_FROM = 7;
       DEFAULT_ROUNDS = 10;
       STRICT_BIDS_FROM = 5;
       SPECIAL_TYPES = [
@@ -2779,6 +2912,7 @@ body {
           name: "Overlord",
           kind: "overlord",
           count: 4,
+          extra: 2,
           symbol: "👑",
           description: "Schlägt alle anderen Karten außer dem Ereignishorizont. Liegen mehrere im Stich, gewinnt der zuerst gelegte."
         },
@@ -2787,6 +2921,7 @@ body {
           name: "Kätzchen",
           kind: "kitten",
           count: 4,
+          extra: 2,
           symbol: "🐱",
           description: "Verliert gegen alle Karten außer Weltraumhafen und Schwarzer Materie. Von mehreren Kätzchen zählt das zuerst gelegte."
         },
@@ -2880,7 +3015,7 @@ body {
       ];
       CARD_DEFINITIONS = [
         ...FACTIONS.flatMap(
-          (faction) => Array.from({ length: 12 }, (_, index) => ({
+          (faction) => Array.from({ length: MAX_VALUE }, (_, index) => ({
             id: `${faction.id}-${index + 1}`,
             name: `${faction.name} ${index + 1}`,
             faction: faction.id,
@@ -2891,9 +3026,10 @@ body {
           }))
         ),
         ...SPECIAL_TYPES.flatMap(
-          ({ count, ...card }) => Array.from({ length: count }, (_, index) => ({
+          ({ count, extra = 0, ...card }) => Array.from({ length: count + extra }, (_, index) => ({
             value: null,
             ...card,
+            extra: index >= count,
             id: count > 1 ? `${card.id}-${index + 1}` : card.id,
             faction: null,
             // Bei Karten mit Wert kommt die Farbe erst beim Legen dazu.
@@ -3017,7 +3153,7 @@ body {
     if (typeof code !== "string" || !/^[A-HJ-NP-Z2-9]{8}$/.test(code)) return null;
     if (typeof hostName !== "string" || !hostName.trim() || hostName.length > 18) return null;
     if (!Number.isInteger(playerCount) || !Number.isInteger(maxPlayers)) return null;
-    if (playerCount < 1 || playerCount >= maxPlayers || maxPlayers > 6) return null;
+    if (playerCount < 1 || playerCount >= maxPlayers || maxPlayers > MAX_PLAYERS) return null;
     return { code, hostName: hostName.trim(), playerCount, maxPlayers };
   }
   function announceRoom(createPeer2) {
@@ -3190,6 +3326,7 @@ body {
   var SLOT_COUNT, SLOT_PREFIX, RESCAN_MS, RETRY_MS, ANSWER_TIMEOUT_MS, slotId;
   var init_open_rooms = __esm({
     "spiel/open-rooms.js"() {
+      init_game();
       SLOT_COUNT = 12;
       SLOT_PREFIX = "fraktionen-offen-v1-";
       RESCAN_MS = 15 * 1e3;
@@ -3205,8 +3342,14 @@ body {
     if (!name || name.length > 18) throw new Error("Der Name muss 1 bis 18 Zeichen lang sein.");
     return name;
   }
+  function highestValue(room) {
+    return room.players.length >= FULL_DECK_FROM ? MAX_VALUE : room.maxValue ?? MAX_VALUE;
+  }
+  function hasExtras(room) {
+    return room.players.length >= FULL_DECK_FROM || room.extras === true;
+  }
   function roundLimit(room) {
-    return maxRounds(Math.max(MIN_PLAYERS, room.players.length));
+    return maxRounds(Math.max(MIN_PLAYERS, room.players.length), highestValue(room), hasExtras(room));
   }
   function roundCount(room) {
     return Math.min(room.rounds ?? DEFAULT_ROUNDS, roundLimit(room));
@@ -3218,6 +3361,8 @@ body {
       open: open === true,
       expiresAt: Date.now() + ROOM_LIFETIME_MS,
       rounds: DEFAULT_ROUNDS,
+      maxValue: MAX_VALUE,
+      extras: false,
       players: [{ key: playerKey, name: readName(name) }],
       game: null
     };
@@ -3263,6 +3408,8 @@ body {
       open: raw.open === true,
       expiresAt: Math.min(raw.expiresAt, Date.now() + ROOM_LIFETIME_MS),
       rounds: Number.isInteger(raw.rounds) && raw.rounds > 0 ? raw.rounds : DEFAULT_ROUNDS,
+      maxValue: MAX_VALUES.includes(raw.maxValue) ? raw.maxValue : MAX_VALUE,
+      extras: raw.extras === true,
       players: players.map((player) => ({ ...player, name: readName(player.name) })),
       game: raw.game ?? null
     };
@@ -3286,8 +3433,8 @@ body {
     if (action === "start") {
       if (!isOwner) throw new Error("Nur die leitende Person kann das Spiel starten.");
       if (room.game) throw new Error("Das Spiel wurde bereits gestartet.");
-      if (room.players.length < MIN_PLAYERS) throw new Error("Zum Starten werden mindestens 3 Personen benötigt.");
-      room.game = createGame(room.players.map((player) => player.name), { rounds: roundCount(room) });
+      if (room.players.length < MIN_PLAYERS) throw new Error(`Zum Starten werden mindestens ${MIN_PLAYERS} Personen benötigt.`);
+      room.game = createGame(room.players.map((player) => player.name), { rounds: roundCount(room), maxValue: highestValue(room), extras: hasExtras(room) });
       return;
     }
     if (action === "set-rounds") {
@@ -3298,6 +3445,26 @@ body {
         throw new Error(`Möglich sind 1 bis ${limit} Runden.`);
       }
       room.rounds = payload.rounds;
+      return;
+    }
+    if (action === "set-max-value") {
+      if (!isOwner) throw new Error("Nur die leitende Person kann die Zahlenkarten ändern.");
+      if (room.game) throw new Error("Die Partie läuft schon.");
+      if (!MAX_VALUES.includes(payload.maxValue)) throw new Error(`Möglich sind Zahlenkarten von 1 bis ${MAX_VALUES.join(" oder ")}.`);
+      if (room.players.length >= FULL_DECK_FROM && payload.maxValue !== MAX_VALUE) {
+        throw new Error(`Ab ${FULL_DECK_FROM} Personen gehen die Zahlenkarten immer bis ${MAX_VALUE}.`);
+      }
+      room.maxValue = payload.maxValue;
+      return;
+    }
+    if (action === "set-extras") {
+      if (!isOwner) throw new Error("Nur die leitende Person kann die Sonderkarten ändern.");
+      if (room.game) throw new Error("Die Partie läuft schon.");
+      if (typeof payload.extras !== "boolean") throw new Error("Diese Auswahl ist unbekannt.");
+      if (room.players.length >= FULL_DECK_FROM && !payload.extras) {
+        throw new Error(`Ab ${FULL_DECK_FROM} Personen sind immer alle Overlords und Kätzchen dabei.`);
+      }
+      room.extras = payload.extras;
       return;
     }
     if (action === "remove") {
@@ -3367,6 +3534,8 @@ body {
         open: room.open === true,
         rounds: roundCount(room),
         maxRounds: roundLimit(room),
+        maxValue: highestValue(room),
+        extras: hasExtras(room),
         players: room.players.map((player, id) => ({
           id,
           name: player.name,
@@ -3416,13 +3585,11 @@ body {
       }
     };
   }
-  var ROOM_LIFETIME_MS, MIN_PLAYERS, MAX_PLAYERS;
+  var ROOM_LIFETIME_MS;
   var init_room_host = __esm({
     "spiel/room-host.js"() {
       init_game();
       ROOM_LIFETIME_MS = 72 * 60 * 60 * 1e3;
-      MIN_PLAYERS = 3;
-      MAX_PLAYERS = 6;
     }
   });
 
@@ -4037,6 +4204,8 @@ body {
         open: raw.open === true,
         rounds: int(raw.rounds),
         maxRounds: int(raw.maxRounds),
+        maxValue: int(raw.maxValue),
+        extras: raw.extras === true,
         players: list(raw.players).map((player) => ({
           id: int(player.id),
           name: text(player.name),
@@ -4154,13 +4323,13 @@ body {
   function guideHtml() {
     const special = (card) => guideRow(
       card,
-      `${card.name} <small>${card.count}×${card.value ? ` · Wert ${HALF(card.value)}` : ""}${card.choosesFaction ? "" : " · farblos"}</small>`,
+      `${card.name} <small>${card.count}×${card.extra ? ` oder ${card.count + card.extra}×` : ""}${card.value ? ` · Wert ${HALF(card.value)}` : ""}${card.choosesFaction ? "" : " · farblos"}</small>`,
       `${card.description}${card.choosesFaction ? " Beim Legen wählst du ihre Farbe." : ""}`
     );
     const colors = FACTIONS.map((faction) => `<span class="faction-chip ${faction.color}"><span>${faction.symbol}</span> ${faction.name}</span>`).join("");
-    return `<p class="guide-count">${getCardDefinitions().length} Karten im Spiel</p>
+    return `<p class="guide-count">${getCardDefinitions(MIN_PLAYERS, MAX_VALUES[0]).length} bis ${getCardDefinitions(FULL_DECK_FROM).length} Karten im Spiel, je nach Auswahl im Raum.</p>
     <ul class="guide-list">
-      ${guideRow({ kind: "number", faction: "flut", value: 12, name: "" }, "Zahlenkarten <small>4 Farben, je 1 bis 12</small>", "Die höhere Zahl gewinnt. Trumpf schlägt alle anderen Farben.")}
+      ${guideRow({ kind: "number", faction: "flut", value: MAX_VALUE, name: "" }, `Zahlenkarten <small>4 Farben, je 1 bis ${MAX_VALUES.join(" oder ")}</small>`, "Wie weit sie gehen, steht im Raum. Die höhere Zahl gewinnt. Trumpf schlägt alle anderen Farben.")}
     </ul>
     <div class="guide-colors">${colors}</div>
     <h2>Sonderkarten</h2>
@@ -4579,6 +4748,13 @@ Zugangscode: ${code}`;
   $("#start-online-game").addEventListener("click", startOnlineGame);
   $("#fewer-rounds").addEventListener("click", () => changeRounds(-1));
   $("#more-rounds").addEventListener("click", () => changeRounds(1));
+  for (const button of document.querySelectorAll(".deck-choice button")) {
+    button.addEventListener("click", () => {
+      const { maxValue, extras } = button.dataset;
+      const sent = maxValue ? onlineRoom?.act("set-max-value", { maxValue: Number(maxValue) }) : onlineRoom?.act("set-extras", { extras: extras === "true" });
+      sent?.catch((error) => showToast(friendlyOnlineError(error)));
+    });
+  }
   $("#leave-lobby").addEventListener("click", leaveOnlineRoom);
   $("#copy-invite").addEventListener("click", copyInviteCode);
   $("#share-invite").addEventListener("click", sendInvite);
@@ -4782,6 +4958,7 @@ Zugangscode: ${code}`;
       $("#invite-code").textContent = view.code;
       lobbyPlayerCount = view.players.length;
       renderLobbyPlayers(view.players, view.owner);
+      renderDeckChoice(view);
       renderRoundChoice(view);
       $("#room-visibility").textContent = view.open ? "Offener Raum: steht in der Raumliste." : "Privater Raum: nur mit Code erreichbar.";
       const isOwner = onlineRoom?.owner;
@@ -4813,10 +4990,19 @@ Zugangscode: ${code}`;
       host.append(row);
     });
   }
+  function renderDeckChoice({ maxValue, extras, owner, players }) {
+    const fixed = players.length >= FULL_DECK_FROM;
+    for (const button of document.querySelectorAll(".deck-choice button")) {
+      const chosen = button.dataset.maxValue ? Number(button.dataset.maxValue) === maxValue : button.dataset.extras === "true" === extras;
+      button.setAttribute("aria-pressed", String(chosen));
+      button.disabled = !owner || fixed && !chosen;
+    }
+    $("#deck-note").textContent = `Ab ${FULL_DECK_FROM} Personen gilt immer 1 bis ${MAX_VALUE} und je 6`;
+  }
   function renderRoundChoice({ rounds, maxRounds: maxRounds2, owner, players }) {
     lobbyRounds = rounds;
     $("#round-count").textContent = `${rounds} ${rounds === 1 ? "Runde" : "Runden"}`;
-    $("#round-limit").textContent = players.length < 3 ? `Höchstens ${maxRounds2}, mit mehr Personen weniger` : `Höchstens ${maxRounds2} zu ${["dritt", "viert", "fünft", "sechst"][players.length - 3]}`;
+    $("#round-limit").textContent = players.length < 3 ? `Höchstens ${maxRounds2}, mit mehr Personen weniger` : `Höchstens ${maxRounds2} zu ${["dritt", "viert", "fünft", "sechst", "siebt", "acht"][players.length - 3]}`;
     $("#fewer-rounds").classList.toggle("hidden", !owner);
     $("#more-rounds").classList.toggle("hidden", !owner);
     $("#fewer-rounds").disabled = rounds <= 1;
@@ -4991,6 +5177,7 @@ Zugangscode: ${code}`;
     host.replaceChildren();
     const own = handIndex();
     const count = game.players.length - 1;
+    gameScreen.classList.toggle("crowded", count > 5);
     const spacing = Math.min(0.7, 2 / (count - 1));
     const bids = game.players.map((player) => `${game.round}:${player.bid ?? ""}`);
     const before = shownBids;
