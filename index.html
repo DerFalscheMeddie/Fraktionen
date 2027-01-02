@@ -1198,9 +1198,9 @@ body {
   transform: rotate(var(--tilt));
 }
 
-/* Ab drei Karten liegen sie übereinander, der Wert links bleibt frei. */
+/* Ab drei Karten liegen sie übereinander, auch zweistellige Werte links bleiben frei. */
 .played-card + .played-card {
-  margin-left: calc(min(var(--count) - 2, 4) * var(--w) * -0.1);
+  margin-left: calc(min((var(--count) - 2) * 0.1, 0.24) * var(--w) * -1);
 }
 
 .played-card.is-new {
@@ -1286,6 +1286,12 @@ body {
 .table-card:not(.special) {
   align-items: flex-start;
   padding-left: calc(var(--w) * 0.1);
+}
+
+.table-card.valued {
+  align-items: flex-start;
+  padding-left: calc(var(--w) * 0.05);
+  white-space: nowrap;
 }
 
 /* Farblose Karten haben alle denselben grauen Rahmen. */
@@ -2268,6 +2274,31 @@ body {
   .bid-choices.many:has(:nth-child(28)) .bid-choice {
     width: 30px;
     height: 30px;
+  }
+}
+
+/* Zu siebt und zu acht auf schmalen Bildschirmen: etwas kleinere Zahlen, damit der ganze Stich neben den Trumpf passt. */
+@container game (max-width: 700px) {
+  /* Auch unter „Kein Trumpf“ bleibt die Karte ganz rechts. */
+  .crowded .trump {
+    justify-items: end;
+  }
+
+  .crowded .trick-cards,
+  .trick-cards:has(:nth-child(6)) {
+    margin-right: calc(var(--a) * 0.8);
+  }
+
+  .crowded .played-card + .played-card {
+    margin-left: calc(min((var(--count) - 2) * 0.1, 0.34) * var(--w) * -1);
+  }
+
+  .crowded .played-card .card-value {
+    font-size: calc(var(--w) * 0.44);
+  }
+
+  .crowded .played-card .card.valued .card-value {
+    font-size: calc(var(--w) * 0.4);
   }
 }
 
